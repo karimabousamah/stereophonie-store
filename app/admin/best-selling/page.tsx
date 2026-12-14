@@ -1,16 +1,13 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  ArrowRight,
-  BarChart3,
-  Boxes,
-  CircleDollarSign,
-  ShoppingBag,
-  Trophy,
-} from "lucide-react";
 
 import AdminShell from "@/components/admin/admin-shell";
 import { createClient } from "@/lib/supabase/server";
+import BestSellingWorkspace, {
+  type BestSellingDirectoryItem,
+  type BestSellingPeriodSummary,
+  type SalesPeriodKey,
+} from "./best-selling-workspace";
+import "./best-selling-v2.css";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +20,7 @@ type OrderItemRow = {
 type OrderRow = {
   id: string;
   status: string;
+  created_at: string | null;
   order_items: OrderItemRow[] | null;
 };
 
@@ -43,23 +41,13 @@ type BestSeller = {
   product: ProductRow | null;
 };
 
-function money(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 2,
-  }).format(value);
-}
-
 function normalizeProductName(value: string) {
   return value.trim().toLocaleLowerCase();
 }
 
 export default async function BestSellingPage() {
   const supabase = await createClient();
-
   const { data: claimsData } = await supabase.auth.getClaims();
-
   const userId = claimsData?.claims?.sub;
 
   if (!userId) {
@@ -76,321 +64,215 @@ export default async function BestSellingPage() {
     redirect("/admin/login");
   }
 
+  // Read the same orders and catalogue as the approved All-time dashboard,
+  // but paginate. Supabase/PostgREST otherwise silently caps large results.
+  // The filters below use the actual order placement timestamp (created_at),
+  // never the latest order update timestamp.
+  const pageSize = 500;
+  async function loadAllOrders() {
+    const rows: OrderRow[] = [];
+    for (let from = 0; ; from += pageSize) {
+      const result = await supabase
+        .from("orders")
+        .select(`
+          id,
+          status,
+          created_at,
+          order_items (product_name, quantity, line_total)
+        `)
+        .neq("status", "cancelled")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (result.error) return { data: rows, error: result.error };
+      const batch = (result.data ?? []) as OrderRow[];
+      rows.push(...batch);
+      if (batch.length < pageSize) return { data: rows, error: null };
+    }
+  }
+
+  async function loadAllProducts() {
+    const rows: ProductRow[] = [];
+    for (let from = 0; ; from += pageSize) {
+      const result = await supabase
+        .from("products")
+        .select("id,name,slug,status,availability")
+        .order("id", { ascending: true })
+        .range(from, from + pageSize - 1);
+      if (result.error) return { data: rows, error: result.error };
+      const batch = (result.data ?? []) as ProductRow[];
+      rows.push(...batch);
+      if (batch.length < pageSize) return { data: rows, error: null };
+    }
+  }
+
   const [ordersResult, productsResult] = await Promise.all([
-    supabase
-      .from("orders")
-      .select(
-        `
-        id,
-        status,
-        order_items (
-          product_name,
-          quantity,
-          line_total
-        )
-      `,
-      )
-      .neq("status", "cancelled"),
-
-    supabase.from("products").select(
-      `
-        id,
-        name,
-        slug,
-        status,
-        availability
-      `,
-    ),
+    loadAllOrders(),
+    loadAllProducts(),
   ]);
-
   const dataError = ordersResult.error || productsResult.error;
-
-  const orders = (ordersResult.data ?? []) as OrderRow[];
-  const products = (productsResult.data ?? []) as ProductRow[];
-
+  const orders = ordersResult.data;
+  const products = productsResult.data;
   const productsByName = new Map(
     products.map((product) => [normalizeProductName(product.name), product]),
   );
 
-  const aggregate = new Map<string, BestSeller>();
+  // One stable reference instant for all five rolling windows. An order
+  // belongs to the 7/30/60/90-day period if it was placed within that many
+  // complete 24-hour days; All includes the full non-cancelled history.
+  const periodKeys: SalesPeriodKey[] = ["all", "7", "30", "60", "90"];
+  const now = Date.now();
+  const dayMs = 24 * 60 * 60 * 1000;
+  const starts: Record<Exclude<SalesPeriodKey, "all">, number> = {
+    "7": now - 7 * dayMs,
+    "30": now - 30 * dayMs,
+    "60": now - 60 * dayMs,
+    "90": now - 90 * dayMs,
+  };
+  const buckets = {} as Record<SalesPeriodKey, Map<string, BestSeller>>;
+  for (const period of periodKeys) buckets[period] = new Map();
 
   for (const order of orders) {
+    const placedAt = Date.parse(order.created_at ?? "");
+    const relevantPeriods: SalesPeriodKey[] = ["all"];
+    if (Number.isFinite(placedAt) && placedAt <= now) {
+      for (const period of periodKeys) {
+        if (period !== "all" && placedAt >= starts[period]) {
+          relevantPeriods.push(period);
+        }
+      }
+    }
+
     for (const item of order.order_items ?? []) {
       const productName = String(item.product_name ?? "").trim();
-
-      if (!productName) {
-        continue;
-      }
-
+      if (!productName) continue;
       const quantity = Math.max(0, Number(item.quantity ?? 0) || 0);
-
-      if (quantity <= 0) {
-        continue;
-      }
-
+      if (quantity <= 0) continue;
       const key = normalizeProductName(productName);
 
-      const current = aggregate.get(key) ?? {
-        key,
-        productName,
-        unitsSold: 0,
-        orderIds: new Set<string>(),
-        revenue: 0,
-        product: productsByName.get(key) ?? null,
-      };
-
-      current.unitsSold += quantity;
-      current.orderIds.add(order.id);
-      current.revenue += Number(item.line_total ?? 0) || 0;
-
-      aggregate.set(key, current);
+      for (const period of relevantPeriods) {
+        const aggregate = buckets[period];
+        const current = aggregate.get(key) ?? {
+          key,
+          productName,
+          unitsSold: 0,
+          orderIds: new Set<string>(),
+          revenue: 0,
+          product: productsByName.get(key) ?? null,
+        };
+        current.unitsSold += quantity;
+        current.orderIds.add(order.id);
+        current.revenue += Number(item.line_total ?? 0) || 0;
+        aggregate.set(key, current);
+      }
     }
   }
 
-  const bestSellers = Array.from(aggregate.values())
-    .filter((item) => item.unitsSold >= 2)
-    .sort((first, second) => {
-      if (second.unitsSold !== first.unitsSold) {
-        return second.unitsSold - first.unitsSold;
+  // Apply the approved minimum of two units *within each selected period*.
+  // Keep the original units, revenue, and product-name ranking tie-breakers.
+  const bestSellersByPeriod = {} as Record<SalesPeriodKey, BestSeller[]>;
+  for (const period of periodKeys) {
+    bestSellersByPeriod[period] = Array.from(buckets[period].values())
+      .filter((item) => item.unitsSold >= 2)
+      .sort((first, second) => {
+        if (second.unitsSold !== first.unitsSold) {
+          return second.unitsSold - first.unitsSold;
+        }
+        if (second.revenue !== first.revenue) {
+          return second.revenue - first.revenue;
+        }
+        return first.productName.localeCompare(second.productName);
+      });
+  }
+
+  // Read a single genuine catalogue photograph for each qualifying product.
+  // This query does not change the original best-seller calculations.
+  const linkedProductIds = Array.from(new Set(
+    bestSellersByPeriod.all
+      .map((item) => item.product?.id)
+      .filter((id): id is string => Boolean(id)),
+  ));
+  type BestSellerImage = {
+    product_id: string;
+    image_url: string | null;
+    storage_path: string | null;
+    alt_text: string | null;
+    is_primary: boolean;
+    position: number;
+  };
+  const imagesByProduct = new Map<string, BestSellerImage>();
+  // Keep image reads bounded and isolated: missing media never hides rankings.
+  if (linkedProductIds.length) {
+    for (let offset = 0; offset < linkedProductIds.length; offset += 100) {
+      const batch = linkedProductIds.slice(offset, offset + 100);
+      const { data: photoRows, error: photoError } = await supabase
+        .from("product_images")
+        .select("product_id,image_url,storage_path,alt_text,is_primary,position")
+        .in("product_id", batch)
+        .order("is_primary", { ascending: false })
+        .order("position", { ascending: true })
+        .limit(1000);
+      if (photoError) {
+        console.error("Best Selling image lookup failed:", photoError.message);
+        continue;
       }
-
-      if (second.revenue !== first.revenue) {
-        return second.revenue - first.revenue;
+      for (const image of (photoRows ?? []) as BestSellerImage[]) {
+        if (!imagesByProduct.has(image.product_id)) imagesByProduct.set(image.product_id, image);
       }
+    }
+  }
 
-      return first.productName.localeCompare(second.productName);
-    });
-
-  const totalUnits = bestSellers.reduce(
-    (total, item) => total + item.unitsSold,
-    0,
-  );
-
-  const totalRevenue = bestSellers.reduce(
-    (total, item) => total + item.revenue,
-    0,
-  );
+  // Keep the same ranked product data in every time period. Sending only
+  // aggregated rows to the client makes switching tabs instant without a
+  // navigation, database write, layout jump, or page-loading overlay.
+  const periods = {} as Record<SalesPeriodKey, BestSellingPeriodSummary>;
+  for (const period of periodKeys) {
+    const bestSellers = bestSellersByPeriod[period];
+    const directoryItems: BestSellingDirectoryItem[] = bestSellers.map(
+      (item, index) => ({
+        key: item.key,
+        rank: index + 1,
+        productName: item.productName,
+        unitsSold: item.unitsSold,
+        orderCount: item.orderIds.size,
+        revenue: item.revenue,
+        productStatus: item.product?.status ?? null,
+        availability: item.product?.availability ?? null,
+        catalogLinked: Boolean(item.product),
+        adminHref: item.product ? `/admin/products/${item.product.id}` : null,
+        storefrontHref:
+          item.product?.slug && item.product.status === "published"
+            ? `/shop/${item.product.slug}`
+            : null,
+        imageUrl: (() => {
+          const image = item.product ? imagesByProduct.get(item.product.id) : null;
+          if (!image) return null;
+          if (image.image_url?.trim()) return image.image_url.trim();
+          if (image.storage_path?.trim()) {
+            return supabase.storage.from("product-images").getPublicUrl(image.storage_path.trim()).data.publicUrl;
+          }
+          return null;
+        })(),
+        imageAlt: item.product ? imagesByProduct.get(item.product.id)?.alt_text ?? null : null,
+      }),
+    );
+    periods[period] = {
+      items: directoryItems,
+      totalUnits: bestSellers.reduce((total, item) => total + item.unitsSold, 0),
+      totalRevenue: bestSellers.reduce((total, item) => total + item.revenue, 0),
+    };
+  }
 
   return (
     <AdminShell
       role={admin.role}
       pageTitle="Best Selling"
-      pageDescription="See which products are performing best based on real non-cancelled customer orders."
+      pageDescription="Track the products customers purchase most often."
     >
-      <div className="px-5 py-5 sm:px-7 sm:py-7">
-        <div className="mx-auto max-w-[1540px]">
-          <header className="border-b border-black/[0.08] pb-8">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-neutral-500">
-              Sales performance
-            </p>
-
-            <div className="mt-4 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-              <div>
-                <h1 className="text-[clamp(2.7rem,5vw,5rem)] font-semibold leading-[0.92] tracking-[-0.06em] text-[#1d1d1f]">
-                  Best Selling
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-sm leading-7 text-neutral-500 sm:text-base">
-                  Products appear here once at least two units have been sold.
-                  Cancelled orders are excluded automatically.
-                </p>
-              </div>
-
-              <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/50 bg-amber-50 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-800">
-                <Trophy className="h-3.5 w-3.5" />
-                2+ units required
-              </div>
-            </div>
-          </header>
-
-          {dataError ? (
-            <div className="mt-5 rounded-[18px] border border-red-200 bg-red-50 p-5 text-sm text-red-700">
-              Best-selling information could not be loaded: {dataError.message}
-            </div>
-          ) : null}
-
-          <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-[0_12px_40px_rgba(29,29,31,0.04)]">
-              <BarChart3 className="h-5 w-5 text-neutral-500" />
-              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                Best sellers
-              </p>
-              <p className="mt-2 text-2xl font-semibold tracking-[-0.04em]">
-                {bestSellers.length}
-              </p>
-            </div>
-
-            <div className="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-[0_12px_40px_rgba(29,29,31,0.04)]">
-              <Boxes className="h-5 w-5 text-neutral-500" />
-              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                Units sold
-              </p>
-              <p className="mt-2 text-2xl font-semibold tracking-[-0.04em]">
-                {totalUnits}
-              </p>
-            </div>
-
-            <div className="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-[0_12px_40px_rgba(29,29,31,0.04)]">
-              <CircleDollarSign className="h-5 w-5 text-neutral-500" />
-              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                Revenue
-              </p>
-              <p className="mt-2 text-2xl font-semibold tracking-[-0.04em]">
-                {money(totalRevenue)}
-              </p>
-            </div>
-
-            <div className="rounded-[18px] border border-black/[0.08] bg-white p-5 shadow-[0_12px_40px_rgba(29,29,31,0.04)]">
-              <ShoppingBag className="h-5 w-5 text-neutral-500" />
-              <p className="mt-5 text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
-                Top product
-              </p>
-              <p className="mt-2 truncate text-lg font-semibold">
-                {bestSellers[0]?.productName ?? "Not enough sales yet"}
-              </p>
-            </div>
-          </section>
-
-          <section className="mt-5 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white shadow-[0_18px_55px_rgba(29,29,31,0.045)]">
-            {bestSellers.length === 0 ? (
-              <div className="px-6 py-14 text-center">
-                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#fff5df]">
-                  <Trophy className="h-6 w-6 text-[#a86d09]" />
-                </div>
-
-                <h2 className="mt-6 text-2xl font-semibold tracking-[-0.04em]">
-                  No best sellers yet
-                </h2>
-
-                <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-neutral-500">
-                  A product will automatically appear here after customers have
-                  purchased at least two units.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="hidden grid-cols-[90px_minmax(260px,1.6fr)_150px_150px_170px_180px] gap-4 border-b border-black/[0.07] bg-[#fafafa] px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-400 lg:grid">
-                  <span>Rank</span>
-                  <span>Product</span>
-                  <span>Units sold</span>
-                  <span>Orders</span>
-                  <span>Revenue</span>
-                  <span>Product</span>
-                </div>
-
-                <div className="divide-y divide-black/[0.07]">
-                  {bestSellers.map((item, index) => {
-                    const adminHref = item.product
-                      ? `/admin/products/${item.product.id}`
-                      : null;
-
-                    const storefrontHref =
-                      item.product?.slug && item.product.status === "published"
-                        ? `/shop/${item.product.slug}`
-                        : null;
-
-                    return (
-                      <article
-                        key={item.key}
-                        className="grid gap-5 px-5 py-5 transition hover:bg-[#fffaf0] lg:grid-cols-[90px_minmax(260px,1.6fr)_150px_150px_170px_180px] lg:items-center"
-                      >
-                        <div>
-                          <span
-                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-sm font-semibold ${
-                              index === 0
-                                ? "bg-[#fff0c9] text-[#8d5900]"
-                                : "bg-[#f5f5f7] text-neutral-600"
-                            }`}
-                          >
-                            #{index + 1}
-                          </span>
-                        </div>
-
-                        <div>
-                          <p className="text-base font-semibold tracking-[-0.02em]">
-                            {item.productName}
-                          </p>
-
-                          <div className="mt-2 flex flex-wrap gap-2">
-                            {item.product ? (
-                              <>
-                                <span className="rounded-full border border-black/[0.08] bg-[#f7f7f8] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-                                  {item.product.status ?? "Product"}
-                                </span>
-
-                                <span className="rounded-full border border-black/[0.08] bg-white px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
-                                  {item.product.availability ?? "Unknown stock"}
-                                </span>
-                              </>
-                            ) : (
-                              <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-700">
-                                Historical product
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400 lg:hidden">
-                            Units sold
-                          </p>
-                          <p className="mt-1 text-xl font-semibold lg:mt-0">
-                            {item.unitsSold}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400 lg:hidden">
-                            Orders
-                          </p>
-                          <p className="mt-1 text-sm font-semibold lg:mt-0">
-                            {item.orderIds.size}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-neutral-400 lg:hidden">
-                            Revenue
-                          </p>
-                          <p className="mt-1 text-sm font-semibold lg:mt-0">
-                            {money(item.revenue)}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-col gap-2">
-                          {adminHref ? (
-                            <Link
-                              href={adminHref}
-                              className="group inline-flex min-h-11 items-center justify-between rounded-xl border border-[#d4a13d]/45 bg-white px-4 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#1d1d1f] transition hover:border-[#c58a1f] hover:bg-[#fff8e8]"
-                            >
-                              Open product
-                              <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" />
-                            </Link>
-                          ) : (
-                            <span className="inline-flex min-h-11 items-center rounded-xl border border-black/[0.07] bg-[#f7f7f8] px-4 text-[10px] uppercase tracking-[0.12em] text-neutral-400">
-                              Product unavailable
-                            </span>
-                          )}
-
-                          {storefrontHref ? (
-                            <Link
-                              href={storefrontHref}
-                              target="_blank"
-                              className="text-center text-[9px] font-semibold uppercase tracking-[0.13em] text-neutral-400 transition hover:text-[#9a6507]"
-                            >
-                              View storefront ↗
-                            </Link>
-                          ) : null}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </section>
-        </div>
-      </div>
+      <BestSellingWorkspace
+        periods={periods}
+        errorMessage={dataError?.message ?? null}
+      />
     </AdminShell>
   );
 }

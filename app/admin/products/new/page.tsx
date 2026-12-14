@@ -9,6 +9,7 @@ import ProductPageBehavior from "@/components/admin/products/product-page-behavi
 type NewProductPageProps = {
   searchParams: Promise<{
     error?: string;
+    duplicate?: string;
   }>;
 };
 
@@ -71,7 +72,7 @@ export default async function NewProductPage({
       pageTitle="Add product"
       pageDescription="Add product information, configurations and store placement, then manage product images."
     >
-      <div className="st-admin-product-editor-page-shell py-4 sm:py-5">
+      <div className="st-admin-product-editor-page-shell st-admin-fluid-workspace py-4 sm:py-5">
         <div className="mx-auto max-w-[1540px]">
 
           <ProductPageBehavior />
@@ -81,6 +82,7 @@ export default async function NewProductPage({
             subcategories={subcategoriesResult.data ?? []}
             brands={brandsResult.data ?? []}
             errorMessage={errorMessage}
+            duplicateToken={resolvedSearchParams.duplicate}
           />
         </div>
       </div>

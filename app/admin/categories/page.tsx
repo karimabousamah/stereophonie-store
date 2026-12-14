@@ -21,8 +21,13 @@ type CategoriesPageProps = {
 };
 
 type ProductLink = {
+  id: string;
   category_id: string | null;
   subcategory_id: string | null;
+  product_category_assignments: {
+    category_id: string;
+    subcategory_id: string | null;
+  }[];
 };
 
 export default async function AdminCategoriesPage({
@@ -48,6 +53,33 @@ export default async function AdminCategoriesPage({
     redirect("/admin/login");
   }
 
+  async function loadProductLinks() {
+    const data: ProductLink[] = [];
+    const pageSize = 500;
+
+    for (let offset = 0; ; offset += pageSize) {
+      const result = await supabase
+        .from("products")
+        .select(
+          "id,category_id,subcategory_id,product_category_assignments(category_id,subcategory_id)",
+        )
+        .order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+
+      if (result.error) {
+        return { data: null, error: result.error };
+      }
+
+      const rows = (result.data ?? []) as ProductLink[];
+
+      data.push(...rows);
+
+      if (rows.length < pageSize) {
+        return { data, error: null };
+      }
+    }
+  }
+
   const [
     categoriesResult,
     subcategoriesResult,
@@ -68,7 +100,7 @@ export default async function AdminCategoriesPage({
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true }),
 
-      supabase.from("products").select("category_id,subcategory_id"),
+      loadProductLinks(),
 
       supabase
         .from("entertainment_titles")
@@ -104,18 +136,42 @@ export default async function AdminCategoriesPage({
   const rootProductCounts = new Map<string, number>();
   const nodeProductCounts = new Map<string, number>();
 
+  /*
+   * Count each product once per assigned category or
+   * subcategory, including its additional destinations.
+   */
   for (const product of products) {
-    if (product.category_id) {
+    const assignments = [
+      {
+        category_id: product.category_id,
+        subcategory_id: product.subcategory_id,
+      },
+      ...(product.product_category_assignments ?? []),
+    ];
+
+    const roots = new Set(
+      assignments
+        .map((assignment) => assignment.category_id)
+        .filter((id): id is string => Boolean(id)),
+    );
+
+    const nodes = new Set(
+      assignments
+        .map((assignment) => assignment.subcategory_id)
+        .filter((id): id is string => Boolean(id)),
+    );
+
+    for (const id of roots) {
       rootProductCounts.set(
-        product.category_id,
-        (rootProductCounts.get(product.category_id) ?? 0) + 1,
+        id,
+        (rootProductCounts.get(id) ?? 0) + 1,
       );
     }
 
-    if (product.subcategory_id) {
+    for (const id of nodes) {
       nodeProductCounts.set(
-        product.subcategory_id,
-        (nodeProductCounts.get(product.subcategory_id) ?? 0) + 1,
+        id,
+        (nodeProductCounts.get(id) ?? 0) + 1,
       );
     }
   }

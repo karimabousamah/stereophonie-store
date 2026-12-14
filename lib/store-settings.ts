@@ -1,3 +1,9 @@
+import {
+  defaultSocialProfiles,
+  defaultStoreLocationUrl,
+  normalizeDeliveryCountries,
+} from "@/lib/store-settings-options";
+
 import { cache } from "react";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -7,11 +13,16 @@ export type PublicStoreSettings = {
   supportEmail: string;
   whatsappNumber: string;
   instagramHandle: string;
+  tiktokHandle: string;
+  facebookHandle: string;
+  xHandle: string;
+  locationUrl: string;
 
   deliveryFee: number;
   freeDeliveryThreshold: number;
   deliveryEstimate: string;
   deliveryCountry: string;
+  deliveryCountries: string[];
 
   codEnabled: boolean;
   orderPrefix: string;
@@ -29,11 +40,16 @@ export const defaultPublicStoreSettings: PublicStoreSettings = {
   supportEmail: "info@stereophoniestore.com",
   whatsappNumber: "+961 3 161 285",
   instagramHandle: "@stereophoniestore",
+  tiktokHandle: defaultSocialProfiles.tiktok,
+  facebookHandle: defaultSocialProfiles.facebook,
+  xHandle: defaultSocialProfiles.x,
+  locationUrl: defaultStoreLocationUrl,
 
   deliveryFee: 4,
   freeDeliveryThreshold: 150,
   deliveryEstimate: "3–4 working days",
   deliveryCountry: "Lebanon",
+  deliveryCountries: ["Lebanon"],
 
   codEnabled: true,
   orderPrefix: "STER",
@@ -55,24 +71,7 @@ export const getPublicStoreSettings = cache(
 
       const { data, error } = await supabase
         .from("store_settings")
-        .select(
-          `
-            store_name,
-            support_email,
-            whatsapp_number,
-            instagram_handle,
-            delivery_fee,
-            free_delivery_threshold,
-            delivery_estimate,
-            delivery_country,
-            cod_enabled,
-            order_prefix,
-            assistant_enabled,
-            assistant_welcome_message,
-            store_status,
-            maintenance_message
-          `,
-        )
+        .select("*")
         .eq("id", "default")
         .maybeSingle();
 
@@ -101,8 +100,24 @@ export const getPublicStoreSettings = cache(
           defaultPublicStoreSettings.whatsappNumber,
 
         instagramHandle:
-          data.instagram_handle?.trim() ||
+          data.instagram_handle?.trim() ??
           defaultPublicStoreSettings.instagramHandle,
+
+        tiktokHandle:
+          data.tiktok_handle?.trim() ??
+          defaultPublicStoreSettings.tiktokHandle,
+
+        facebookHandle:
+          data.facebook_handle?.trim() ??
+          defaultPublicStoreSettings.facebookHandle,
+
+        xHandle:
+          data.x_handle?.trim() ??
+          defaultPublicStoreSettings.xHandle,
+
+        locationUrl:
+          data.location_url?.trim() ??
+          defaultPublicStoreSettings.locationUrl,
 
         deliveryFee: Number(
           data.delivery_fee ?? defaultPublicStoreSettings.deliveryFee,
@@ -120,6 +135,12 @@ export const getPublicStoreSettings = cache(
         deliveryCountry:
           data.delivery_country?.trim() ||
           defaultPublicStoreSettings.deliveryCountry,
+
+        deliveryCountries: normalizeDeliveryCountries(
+          data.delivery_countries,
+          data.delivery_country?.trim() ||
+            defaultPublicStoreSettings.deliveryCountry
+        ),
 
         codEnabled: data.cod_enabled ?? defaultPublicStoreSettings.codEnabled,
 

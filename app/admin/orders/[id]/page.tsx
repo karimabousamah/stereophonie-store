@@ -3,14 +3,17 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
+  Download,
   Clock3,
   Mail,
   Gift,
   MapPin,
   Package,
   Phone,
+  Printer,
   ReceiptText,
   ShoppingBag,
+  Store,
   Truck,
   UserRound,
   XCircle,
@@ -21,6 +24,9 @@ import AdminShell from "@/components/admin/admin-shell";
 import { createClient } from "@/lib/supabase/server";
 
 import OrderStatusControls from "./order-status-controls";
+import OrderNumberCopy from "./order-number-copy";
+import DownloadOrderReceiptButton from "./download-order-receipt-button";
+import OrderProductPhoto from "./order-product-photo";
 
 import DeleteOrderControl from "./delete-order-control";
 type OrderDetailsPageProps = {
@@ -43,6 +49,7 @@ type PaymentStatus = "unpaid" | "paid" | "refunded";
 type OrderItem = {
   id: string;
   product_name: string;
+  product_image_url: string | null;
   size: string;
   quantity: number;
   unit_price: number;
@@ -74,6 +81,7 @@ type Order = {
   total: number;
   created_at: string;
   status_updated_at: string | null;
+  updated_at: string | null;
   order_items: OrderItem[];
 };
 
@@ -141,15 +149,32 @@ const pickupFulfilmentSteps: {
   },
 ];
 
+// Recorded database instants are displayed in the store's local timezone;
+// the server's deployment timezone must not affect admin timestamps.
 function formatDate(value: string | null) {
-  if (!value) {
+  if (!value || !Number.isFinite(Date.parse(value))) {
     return "Not recorded";
   }
 
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-    timeStyle: "short",
+  return new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: "Asia/Beirut",
+    timeZoneName: "short",
   }).format(new Date(value));
+}
+
+// Legacy records may have status_updated_at newer than updated_at.
+// Preserve the latest *recorded* database change without manufacturing dates.
+function getLatestRecordedModification(...values: (string | null | undefined)[]) {
+  const valid = values
+    .filter((value): value is string => Boolean(value && Number.isFinite(Date.parse(value))))
+    .map((value) => Date.parse(value));
+  return valid.length ? new Date(Math.max(...valid)).toISOString() : null;
 }
 
 function getStatusDetails(status: OrderStatus) {
@@ -269,9 +294,11 @@ export default async function OrderDetailsPage({
       total,
       created_at,
       status_updated_at,
+      updated_at,
       order_items (
         id,
         product_name,
+        product_image_url,
         size,
         quantity,
         unit_price,
@@ -287,6 +314,9 @@ export default async function OrderDetailsPage({
   }
 
   const order = data as Order;
+  const lastModifiedAt = getLatestRecordedModification(
+    order.created_at, order.updated_at, order.status_updated_at,
+  );
 
   const statusDetails = getStatusDetails(order.status);
 
@@ -322,391 +352,272 @@ export default async function OrderDetailsPage({
       pageTitle="Order details"
       pageDescription="Review customer information, purchased items, payment and fulfilment progress."
     >
-      <div className="px-4 py-6 sm:px-7 sm:py-7">
-        <div className="mx-auto max-w-[1540px]">
-          <header className="border-b border-white/10 pb-8">
-            <Link
-              href="/admin/orders"
-              className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-white/40 transition hover:text-white"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              All orders
-            </Link>
-
-            <div className="mt-6 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
-              <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/35">
-                  Customer order
-                </p>
-
-                <h1 className="mt-3 break-all text-2xl font-semibold uppercase tracking-[-0.045em] sm:text-5xl xl:text-6xl">
-                  {order.order_number}
-                </h1>
-
-                <p className="mt-4 text-sm text-white/40">
-                  Submitted {formatDate(order.created_at)}
-                </p>
-
-                {order.status_updated_at && (
-                  <p className="mt-1 text-xs text-white/25">
-                    Last status update {formatDate(order.status_updated_at)}
-                  </p>
-                )}
+      <main id="st-order-detail-v2" className="st-order-detail-v2">
+        <div className="st-order-detail-v2__workspace">
+          {/* V42: shared Products/Categories notice in normal page flow. */}
+          <div id="st-order-detail-v42-notice-slot" />
+          <section className="st-order-detail-v2__panel st-order-detail-v43__record" aria-labelledby="st-order-detail-record-heading">
+            <div className="st-order-detail-v2__panel-header st-order-detail-v43__record-header">
+              <div className="st-order-detail-v2__panel-heading">
+                <span className="st-order-detail-v2__eyebrow">Order overview</span>
+                <h2 id="st-order-detail-record-heading">Order record</h2>
               </div>
-
-              <div className="flex flex-wrap gap-3">
-                <span
-                  className={`inline-flex items-center gap-2 border px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] ${statusDetails.className}`}
-                >
-                  <StatusIcon className="h-4 w-4" />
-                  {statusDetails.label}
+            <div className="st-order-detail-v2__badges" aria-label="Order information">
+              <span className={`st-order-detail-v2__badge is-${order.status}`}>
+                <StatusIcon aria-hidden="true" />
+                {statusDetails.label}
+              </span>
+              <span className={`st-order-detail-v2__badge${fulfillmentMethod === "pickup" ? " is-pickup" : " is-delivery"}`}>
+                {fulfillmentMethod === "pickup" ? <Store aria-hidden="true" /> : <Truck aria-hidden="true" />}
+                {fulfillmentMethod === "pickup" ? "Store pickup" : "Delivery"}
+              </span>
+              <span className={`st-order-detail-v2__badge is-payment-${order.payment_status}`}>
+                {order.payment_status}
+              </span>
+              {order.gift_wrapping_requested ? (
+                <span className="st-order-detail-v2__badge is-gift">
+                  <Gift aria-hidden="true" />
+                  Gift wrapping
                 </span>
-
-                <span
-                  className={`st-admin-order-detail-fulfillment inline-flex items-center border px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                    fulfillmentMethod === "pickup" ? "is-pickup" : "is-delivery"
-                  }`}
-                >
-                  {fulfillmentMethod === "pickup" ? "Store pickup" : "Delivery"}
-                </span>
-
-                {order.gift_wrapping_requested && (
-                  <span className="inline-flex items-center gap-2 border border-white/20 bg-white/[0.07] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/85">
-                    <Gift className="h-4 w-4" aria-hidden="true" />
-                    Gift wrapping
-                  </span>
-                )}
-
-                <span
-                  className={`border px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                    order.payment_status === "paid"
-                      ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
-                      : order.payment_status === "refunded"
-                        ? "border-violet-400/25 bg-violet-400/[0.08] text-violet-300"
-                        : "border-white/10 bg-white/[0.04] text-white/45"
-                  }`}
-                >
-                  {order.payment_status}
-                </span>
+              ) : null}
+            </div>
+            </div>
+            <div className="st-order-detail-v43__record-body">
+              <div className="st-order-detail-v46__number-row">
+                <div className="st-order-detail-v43__record-number">
+                  <span className="st-order-detail-v2__eyebrow">Order number</span>
+                  <OrderNumberCopy orderNumber={order.order_number} />
+                </div>
+                <div className="st-order-detail-v47__receipt-tools" aria-label="Order receipt options">
+                  <div className="st-order-detail-v47__receipt-caption">
+                    <span>Order receipt</span>
+                    <small>Printable PDF</small>
+                  </div>
+                  <nav className="st-order-detail-v46__receipt-actions" aria-label="Order receipt actions">
+                    <a
+                      href={`/admin/orders/${order.id}/receipt`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="st-order-detail-v46__receipt-action st-order-detail-v47__receipt-primary"
+                      title="Open the receipt PDF to view or print it"
+                    >
+                      <Printer aria-hidden="true" />
+                      View &amp; print
+                    </a>
+                    <DownloadOrderReceiptButton orderId={order.id} orderNumber={order.order_number} />
+                  </nav>
+                </div>
+              </div>
+              <div className="st-order-detail-v43__record-metadata">
+                <div>
+                  <span className="st-order-detail-v43__meta-label">Placed on</span>
+                  <time dateTime={order.created_at} title="Store local time (Beirut)">{formatDate(order.created_at)}</time>
+                </div>
+                <div>
+                  <span className="st-order-detail-v43__meta-label">Last modified</span>
+                  {lastModifiedAt ? (
+                    <time dateTime={lastModifiedAt} title="Latest recorded change · Beirut time">{formatDate(lastModifiedAt)}</time>
+                  ) : (
+                    <span className="st-order-detail-v43__missing-date">Not recorded</span>
+                  )}
+                </div>
               </div>
             </div>
-          </header>
+          </section>
 
-          {/*
-            ST_GIFT_WRAP_ADMIN_DETAIL_V2
-            Fulfillment instruction for store staff.
-          */}
-          {order.gift_wrapping_requested && (
-            <section
-              data-admin-gift-wrap-request="true"
-              className="mt-5 flex items-start gap-4 border border-white/15 bg-white/[0.045] p-4 sm:p-5"
-            >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-white/[0.06]">
-                <Gift className="h-5 w-5 text-white" aria-hidden="true" />
-              </div>
+          <section className="st-order-detail-v2__snapshot" aria-label="Order overview">
+            <div>
+              <span>Customer</span>
+              <strong>{order.customer_first_name} {order.customer_last_name}</strong>
+            </div>
+            <div>
+              <span>Items purchased</span>
+              <strong>{totalQuantity} {totalQuantity === 1 ? "item" : "items"}</strong>
+            </div>
+            <div>
+              <span>Fulfilment</span>
+              <strong>{fulfillmentMethod === "pickup" ? "Store pickup" : "Delivery"}</strong>
+            </div>
+            <div>
+              <span>Order total</span>
+              <strong>${Number(order.total).toFixed(2)}</strong>
+            </div>
+          </section>
 
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80">
-                  Gift wrapping requested
-                </p>
-
-                <p className="mt-2 text-sm leading-6 text-white/50">
-                  The customer requested gift wrapping for this order.
-                  Wrap the items as a gift before delivery or store pickup.
-                </p>
+          {order.gift_wrapping_requested ? (
+            <section className="st-order-detail-v2__gift" data-admin-gift-wrap-request="true">
+              <span className="st-order-detail-v2__gift-icon"><Gift aria-hidden="true" /></span>
+              <div>
+                <strong>Gift wrapping requested</strong>
+                <p>Wrap the items as a gift before delivery or store pickup.</p>
               </div>
             </section>
-          )}
+          ) : null}
 
-          <section
-            className="mt-5 overflow-x-auto border border-white/10 bg-[#0d0d0d] p-5"
-            data-admin-order-roadmap="true"
-          >
+          <section className="st-order-detail-v2__panel st-order-detail-v2__progress" data-admin-order-roadmap="true" aria-label="Order progress">
+            <div className="st-order-detail-v2__panel-header">
+              <div className="st-order-detail-v2__panel-heading">
+                <span className="st-order-detail-v2__eyebrow">Fulfilment tracking</span>
+                <h2>Order progress</h2>
+              </div>
+              <span className="st-order-detail-v2__progress-label">{statusDetails.label}</span>
+            </div>
             {order.status === "cancelled" ? (
-              <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-red-400/25 bg-red-400/[0.08]">
-                  <XCircle className="h-5 w-5 text-red-300" />
-                </div>
-
+              <div className="st-order-detail-v2__cancelled">
+                <XCircle aria-hidden="true" />
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-red-300">
-                    Order cancelled
-                  </p>
-
-                  <p className="mt-1 text-sm text-white/40">
-                    Fulfilment has been stopped for this order.
-                  </p>
+                  <strong>Order cancelled</strong>
+                  <p>Fulfilment has been stopped for this order.</p>
                 </div>
               </div>
             ) : (
-              <div className="min-w-[680px]">
-                <div className="grid grid-cols-5">
-                  {fulfilmentSteps.map((step, index) => {
-                    const Icon = step.icon;
-
-                    const completed = index <= currentStepIndex;
-
-                    const current = index === currentStepIndex;
-
-                    return (
-                      <div
-                        key={step.value}
-                        className="relative flex flex-col items-center text-center"
-                      >
-                        {index < fulfilmentSteps.length - 1 && (
-                          <div
-                            className={`absolute left-1/2 top-5 h-px w-full ${
-                              index < currentStepIndex
-                                ? "bg-emerald-400/60"
-                                : "bg-white/10"
-                            }`}
-                          />
-                        )}
-
-                        <div
-                          className={`relative z-10 flex h-10 w-10 items-center justify-center border ${
-                            completed
-                              ? "border-emerald-400/40 bg-emerald-400/[0.1] text-emerald-300"
-                              : "border-white/10 bg-[#0d0d0d] text-white/25"
-                          } ${current ? "ring-4 ring-emerald-400/[0.07]" : ""}`}
-                        >
-                          {index < currentStepIndex ? (
-                            <Check className="h-4 w-4" />
-                          ) : (
-                            <Icon className="h-4 w-4" />
-                          )}
-                        </div>
-
-                        <p
-                          className={`mt-3 text-[9px] font-semibold uppercase tracking-[0.13em] ${
-                            completed ? "text-white/75" : "text-white/25"
-                          }`}
-                        >
-                          {step.label}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <ol className="st-order-detail-v2__timeline">
+                {fulfilmentSteps.map((step, index) => {
+                  const Icon = step.icon;
+                  const completed = index <= currentStepIndex;
+                  const current = index === currentStepIndex;
+                  return (
+                    <li
+                      key={step.value}
+                      className={`st-order-detail-v2__timeline-step${completed ? " is-complete" : ""}${current ? " is-current" : ""}`}
+                      aria-current={current ? "step" : undefined}
+                    >
+                      <span className="st-order-detail-v2__timeline-indicator">
+                        {index < currentStepIndex ? <Check aria-hidden="true" /> : <Icon aria-hidden="true" />}
+                      </span>
+                      <span className="st-order-detail-v2__timeline-label">{step.label}</span>
+                    </li>
+                  );
+                })}
+              </ol>
             )}
           </section>
 
-          <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="min-w-0 space-y-5">
-              <section className="border border-white/10 bg-[#0d0d0d]">
-                <header className="st-admin-order-products-header">
-                  <ShoppingBag
-                    className="st-admin-order-products-header__icon"
-                    aria-hidden="true"
-                  />
-
-                  <div className="st-admin-order-products-header__copy">
-                    <p>Purchased products</p>
-
-                    <h2>
-                      {totalQuantity} {totalQuantity === 1 ? "item" : "items"}
-                    </h2>
+          <div className="st-order-detail-v2__columns">
+            <div className="st-order-detail-v2__main-column">
+              <section className="st-order-detail-v2__panel st-order-detail-v2__products" aria-labelledby="st-order-detail-products-heading">
+                <div className="st-order-detail-v2__panel-header">
+                  <div className="st-order-detail-v2__panel-heading">
+                    <div>
+                      <span className="st-order-detail-v2__eyebrow">Order contents</span>
+                      <h2 id="st-order-detail-products-heading">Purchased products</h2>
+                    </div>
                   </div>
-                </header>
-
-                <div className="divide-y divide-white/10">
+                  <span className="st-order-detail-v2__count">{totalQuantity} {totalQuantity === 1 ? "item" : "items"}</span>
+                </div>
+                <div className="st-order-detail-v2__products-head" aria-hidden="true">
+                  <span>Product</span><span>Quantity</span><span>Unit price</span><span>Amount</span>
+                </div>
+                <div className="st-order-detail-v2__product-list">
                   {order.order_items.map((item) => (
-                    <article
-                      key={item.id}
-                      className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-                    >
-                      <div>
-                        <h3 className="text-lg font-semibold">
-                          {item.product_name}
-                        </h3>
-
-                        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/40">
-                          <span>Size {item.size}</span>
-
-                          <span>Quantity {item.quantity}</span>
-
-                          <span>
-                            ${Number(item.unit_price).toFixed(2)} each
-                          </span>
+                    <article key={item.id} className="st-order-detail-v2__product-row">
+                      <div className="st-order-detail-v2__product-identity">
+                        <OrderProductPhoto imageUrl={item.product_image_url} productName={item.product_name} />
+                        <div>
+                          <strong>{item.product_name}</strong>
+                          <small>{item.size ? `Configuration: ${item.size}` : "Standard configuration"}</small>
                         </div>
                       </div>
-
-                      <p className="text-xl font-semibold">
-                        ${Number(item.line_total).toFixed(2)}
-                      </p>
+                      <div className="st-order-detail-v2__product-number" data-label="Quantity">{item.quantity}</div>
+                      <div className="st-order-detail-v2__product-number" data-label="Unit price">${Number(item.unit_price).toFixed(2)}</div>
+                      <strong className="st-order-detail-v2__product-amount" data-label="Amount">${Number(item.line_total).toFixed(2)}</strong>
                     </article>
                   ))}
                 </div>
               </section>
 
-              <section className="grid gap-4 md:grid-cols-2">
-                <div className="border border-white/10 bg-[#0d0d0d] p-5">
-                  <div className="flex items-center gap-3">
-                    <UserRound className="h-5 w-5 text-sky-300" />
-
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-                      Customer
-                    </p>
+              <div className="st-order-detail-v2__info-grid">
+                <section className="st-order-detail-v2__panel" aria-labelledby="st-order-detail-customer-heading">
+                  <div className="st-order-detail-v2__panel-header">
+                    <div className="st-order-detail-v2__panel-heading">
+                      <div>
+                        <span className="st-order-detail-v2__eyebrow">Contact information</span>
+                        <h2 id="st-order-detail-customer-heading">Customer</h2>
+                      </div>
+                    </div>
                   </div>
-
-                  <h2 className="mt-6 text-2xl font-semibold">
-                    {order.customer_first_name} {order.customer_last_name}
-                  </h2>
-
-                  <div className="mt-6 grid gap-3">
-                    <a
-                      href={`mailto:${order.customer_email}`}
-                      className="flex min-h-11 items-center gap-3 border border-white/10 bg-white/[0.025] px-4 text-sm text-white/50 transition hover:border-white/25 hover:bg-white/[0.05] hover:text-white"
-                    >
-                      <Mail className="h-4 w-4 shrink-0" />
-
-                      <span className="break-all">{order.customer_email}</span>
-                    </a>
-
-                    <a
-                      href={`tel:${order.customer_phone}`}
-                      className="flex min-h-11 items-center gap-3 border border-white/10 bg-white/[0.025] px-4 text-sm text-white/50 transition hover:border-white/25 hover:bg-white/[0.05] hover:text-white"
-                    >
-                      <Phone className="h-4 w-4 shrink-0" />
-                      {order.customer_phone}
-                    </a>
-                  </div>
-                </div>
-
-                <div className="border border-white/10 bg-[#0d0d0d] p-5">
-                  <div className="flex items-center gap-3">
-                    <MapPin
-                      className={`h-5 w-5 ${
-                        fulfillmentMethod === "pickup"
-                          ? "text-amber-200"
-                          : "text-emerald-300"
-                      }`}
-                    />
-
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
-                      {fulfillmentMethod === "pickup"
-                        ? "Store pickup"
-                        : "Delivery address"}
-                    </p>
-                  </div>
-
-                  {fulfillmentMethod === "pickup" ? (
-                    <div className="mt-6">
-                      <h2 className="text-xl font-semibold">
-                        Stereophonie Store
-                      </h2>
-
-                      <p className="mt-2 text-sm text-white/45">
-                        Mtaileb, Lebanon
-                      </p>
-
-                      <p className="mt-5 border-t border-white/10 pt-5 text-sm leading-6 text-white/40">
-                        This order will be collected directly from the store. No
-                        customer delivery address is required.
-                      </p>
-
-                      <a
-                        href="https://maps.app.goo.gl/kCsBPgCRFXaK298i6?g_st=ic"
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-5 inline-flex min-h-11 items-center gap-2 border border-white/15 bg-white/[0.035] px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/60 transition hover:border-white/30 hover:text-white"
-                      >
-                        <MapPin className="h-4 w-4" />
-                        Open store location
+                  <div className="st-order-detail-v2__info-body">
+                    <strong className="st-order-detail-v2__person-name">{order.customer_first_name} {order.customer_last_name}</strong>
+                    <div className="st-order-detail-v2__contact-links">
+                      <a href={`mailto:${order.customer_email}`}>
+                        <Mail aria-hidden="true" /><span>{order.customer_email}</span>
+                      </a>
+                      <a href={`tel:${order.customer_phone}`}>
+                        <Phone aria-hidden="true" /><span>{order.customer_phone}</span>
                       </a>
                     </div>
-                  ) : (
-                    <>
-                      <div className="mt-6 space-y-2">
-                        {fullAddress.map((line, index) => (
-                          <p
-                            key={`${line}-${index}`}
-                            className={
-                              index === 0
-                                ? "text-lg font-semibold"
-                                : "text-sm text-white/45"
-                            }
-                          >
-                            {line}
-                          </p>
-                        ))}
+                  </div>
+                </section>
+
+                <section className="st-order-detail-v2__panel" aria-labelledby="st-order-detail-fulfilment-heading">
+                  <div className="st-order-detail-v2__panel-header">
+                    <div className="st-order-detail-v2__panel-heading">
+                      <div>
+                        <span className="st-order-detail-v2__eyebrow">Fulfilment details</span>
+                        <h2 id="st-order-detail-fulfilment-heading">{fulfillmentMethod === "pickup" ? "Store pickup" : "Delivery address"}</h2>
                       </div>
-
-                      {order.delivery_notes && (
-                        <div className="mt-6 border-t border-white/10 pt-5">
-                          <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/30">
-                            Customer delivery notes
-                          </p>
-
-                          <p className="mt-3 whitespace-pre-line text-sm leading-6 text-white/45">
-                            {order.delivery_notes}
-                          </p>
+                    </div>
+                  </div>
+                  <div className="st-order-detail-v2__info-body">
+                    {fulfillmentMethod === "pickup" ? (
+                      <>
+                        <strong className="st-order-detail-v2__person-name">Stereophonie Store</strong>
+                        <p className="st-order-detail-v2__muted">Mtaileb, Lebanon</p>
+                        <p className="st-order-detail-v2__fulfilment-note">The customer will collect the order directly from the store. No delivery address is required.</p>
+                        <a className="st-order-detail-v2__location-link" href="https://maps.app.goo.gl/kCsBPgCRFXaK298i6?g_st=ic" target="_blank" rel="noreferrer">
+                          <MapPin aria-hidden="true" /> Open store location
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <div className="st-order-detail-v2__address">
+                          {fullAddress.map((line, index) => (
+                            <p key={`${line}-${index}`}>{line}</p>
+                          ))}
                         </div>
-                      )}
-                    </>
-                  )}
+                        {order.delivery_notes ? (
+                          <div className="st-order-detail-v2__delivery-notes">
+                            <span className="st-order-detail-v2__eyebrow">Customer delivery notes</span>
+                            <p>{order.delivery_notes}</p>
+                          </div>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                </section>
+              </div>
+
+              <section className="st-order-detail-v2__panel" aria-labelledby="st-order-detail-payment-heading">
+                <div className="st-order-detail-v2__panel-header">
+                  <div className="st-order-detail-v2__panel-heading">
+                    <div>
+                      <span className="st-order-detail-v2__eyebrow">Order charges</span>
+                      <h2 id="st-order-detail-payment-heading">Payment summary</h2>
+                    </div>
+                  </div>
+                  <span className={`st-order-detail-v2__small-state is-${order.payment_status}`}>{order.payment_status}</span>
                 </div>
-              </section>
-
-              <section className="st-admin-order-summary">
-                <header className="st-admin-order-summary__header">
-                  <span className="st-admin-order-summary__icon">
-                    <ReceiptText aria-hidden="true" />
-                  </span>
-
-                  <div className="st-admin-order-summary__heading">
-                    <p>Order total</p>
-                    <h2>Payment summary</h2>
-                  </div>
-                </header>
-
-                <div className="st-admin-order-summary__rows">
-                  <div>
-                    <span>Subtotal</span>
-                    <strong>${Number(order.subtotal).toFixed(2)}</strong>
-                  </div>
-
+                <div className="st-order-detail-v2__payment-body">
+                  <div><span>Subtotal</span><strong>${Number(order.subtotal).toFixed(2)}</strong></div>
                   {Number(order.discount_amount) > 0 ? (
-                    <div className="is-discount">
-                      <span>
-                        Discount
-                        {order.coupon_code ? ` · ${order.coupon_code}` : ""}
-                      </span>
-
-                      <strong>
-                        −${Number(order.discount_amount).toFixed(2)}
-                      </strong>
+                    <div>
+                      <span>Discount{order.coupon_code ? ` · ${order.coupon_code}` : ""}</span>
+                      <strong>−${Number(order.discount_amount).toFixed(2)}</strong>
                     </div>
                   ) : null}
-
                   <div>
-                    <span>
-                      {fulfillmentMethod === "pickup"
-                        ? "Store pickup"
-                        : "Delivery fee"}
-                    </span>
-
-                    <strong>
-                      {fulfillmentMethod === "pickup"
-                        ? "Free"
-                        : `$${Number(order.delivery_fee).toFixed(2)}`}
-                    </strong>
+                    <span>{fulfillmentMethod === "pickup" ? "Store pickup" : "Delivery fee"}</span>
+                    <strong>{fulfillmentMethod === "pickup" ? "Free" : `$${Number(order.delivery_fee).toFixed(2)}`}</strong>
                   </div>
                 </div>
-
-                <footer className="st-admin-order-summary__total">
-                  <div>
-                    <span>Total</span>
-                    <small>Taxes included</small>
-                  </div>
-
+                <div className="st-order-detail-v2__payment-total">
+                  <div><strong>Total</strong><small>Taxes included</small></div>
                   <strong>${Number(order.total).toFixed(2)}</strong>
-                </footer>
+                </div>
               </section>
             </div>
 
-            <aside className="xl:sticky xl:top-6 xl:self-start">
+            <aside className="st-order-detail-v2__sidebar" aria-label="Order management">
               <OrderStatusControls
                 orderId={order.id}
                 currentStatus={order.status}
@@ -714,15 +625,11 @@ export default async function OrderDetailsPage({
                 currentPaymentStatus={order.payment_status}
                 initialAdminNotes={order.admin_notes ?? ""}
               />
-
-              <DeleteOrderControl
-                orderId={order.id}
-                orderNumber={order.order_number}
-              />
+              <DeleteOrderControl orderId={order.id} orderNumber={order.order_number} />
             </aside>
           </div>
         </div>
-      </div>
+      </main>
     </AdminShell>
   );
 }

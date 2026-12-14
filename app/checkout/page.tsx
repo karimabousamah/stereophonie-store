@@ -40,6 +40,7 @@ import CouponBox, {
 } from "@/components/checkout/coupon-box";
 import { useCart } from "@/components/cart/cart-provider";
 import { useStoreSettings } from "@/components/storefront/store-settings-provider";
+import { countryOptions } from "@/lib/store-settings-options";
 import { V3Header } from "@/components/stereophonie-v3/layout/v3-header";
 import { createClient } from "@/lib/supabase/client";
 
@@ -254,73 +255,29 @@ const phoneCountries: PhoneCountry[] = [
   },
 ];
 
-const deliveryCountries: CountryOption[] = [
-  {
-    name: "Lebanon",
-    flag: "🇱🇧",
-    enabled: true,
-  },
-  {
-    name: "Saudi Arabia",
-    flag: "🇸🇦",
-    enabled: false,
-  },
-  {
-    name: "United Arab Emirates",
-    flag: "🇦🇪",
-    enabled: false,
-  },
-  {
-    name: "Qatar",
-    flag: "🇶🇦",
-    enabled: false,
-  },
-  {
-    name: "Kuwait",
-    flag: "🇰🇼",
-    enabled: false,
-  },
-  {
-    name: "Bahrain",
-    flag: "🇧🇭",
-    enabled: false,
-  },
-  {
-    name: "Jordan",
-    flag: "🇯🇴",
-    enabled: false,
-  },
-  {
-    name: "Egypt",
-    flag: "🇪🇬",
-    enabled: false,
-  },
-  {
-    name: "France",
-    flag: "🇫🇷",
-    enabled: false,
-  },
-  {
-    name: "Italy",
-    flag: "🇮🇹",
-    enabled: false,
-  },
-  {
-    name: "United Kingdom",
-    flag: "🇬🇧",
-    enabled: false,
-  },
-  {
-    name: "Canada",
-    flag: "🇨🇦",
-    enabled: false,
-  },
-  {
-    name: "United States",
-    flag: "🇺🇸",
-    enabled: false,
-  },
-];
+function DeliveryCountryOptions({ value }: { value: string }) {
+  const { deliveryCountries } = useStoreSettings();
+
+  const permitted = countryOptions.filter(
+    country => deliveryCountries.includes(country.name)
+  );
+
+  return (
+    <>
+      {!deliveryCountries.includes(value) && (
+        <option value={value} disabled>
+          {value || "Select country"} — unavailable
+        </option>
+      )}
+
+      {permitted.map(country => (
+        <option key={country.code} value={country.name}>
+          {country.flag} {country.name}
+        </option>
+      ))}
+    </>
+  );
+}
 
 /* =========================================================
    INITIAL VALUES
@@ -426,7 +383,7 @@ function formatSavedAddress(address: SavedAddress) {
 function createDraftFromAddress(address: SavedAddress): AddressDraft {
   return {
     label: address.label ?? "Home",
-    country: "Lebanon",
+    country: address.country || "Lebanon",
     city: address.city ?? "",
     area: address.area ?? "",
     addressLine: address.address_line ?? "",
@@ -562,18 +519,7 @@ function AddressEditor({
             aria-invalid={Boolean(errors.country)}
             className={addressInputClass(Boolean(errors.country))}
           >
-            {deliveryCountries.map((country) => (
-              <option
-                key={country.name}
-                value={country.name}
-                disabled={!country.enabled}
-              >
-                {country.flag}{" "}
-                {country.enabled
-                  ? country.name
-                  : `${country.name} — Coming soon`}
-              </option>
-            ))}
+            <DeliveryCountryOptions value={draft.country} />
           </select>
 
           <FieldError message={errors.country} />
@@ -844,9 +790,10 @@ export default function CheckoutPage() {
     deliveryFee: configuredDeliveryFee,
     freeDeliveryThreshold,
     deliveryCountry,
+    deliveryCountries,
   } = useStoreSettings();
 
-  const [form, setForm] = useState<CheckoutForm>(initialForm);
+  const [form, setForm] = useState<CheckoutForm>({ ...initialForm, country: deliveryCountry });
 
   const [fulfillmentMethod, setFulfillmentMethod] =
     useState<FulfillmentMethod>("delivery");
@@ -1083,7 +1030,7 @@ export default function CheckoutPage() {
         phone:
           current.phone || phoneNumber.slice(0, matchingPhoneCountry.maxDigits),
 
-        country: "Lebanon",
+        country: defaultAddress?.country || current.country,
 
         city: defaultAddress?.city || current.city,
 
@@ -1234,7 +1181,7 @@ export default function CheckoutPage() {
 
     setForm((current) => ({
       ...current,
-      country: "Lebanon",
+      country: address.country || deliveryCountry,
       city: address.city ?? "",
       area: address.area ?? "",
       address: address.address_line ?? "",
@@ -1261,7 +1208,7 @@ export default function CheckoutPage() {
 
     setForm((current) => ({
       ...current,
-      country: "Lebanon",
+      country: deliveryCountry,
       city: "",
       area: "",
       address: "",
@@ -1410,7 +1357,7 @@ export default function CheckoutPage() {
       nextErrors.label = "Address label is required.";
     }
 
-    if (!addressDraft.country.trim()) {
+    if (!deliveryCountries.includes(addressDraft.country)) {
       nextErrors.country = "Country is required.";
     }
 
@@ -1564,7 +1511,7 @@ export default function CheckoutPage() {
 
     const payload = {
       label: addressDraft.label.trim(),
-      country: "Lebanon",
+      country: addressDraft.country.trim(),
       city: addressDraft.city.trim(),
       area: addressDraft.area.trim(),
       address_line: addressDraft.addressLine.trim(),
@@ -1798,7 +1745,7 @@ export default function CheckoutPage() {
       giftWrappingRequested,
       customer: {
         ...form,
-        country: "Lebanon",
+        country: form.country,
         phone: `${selectedPhoneCountry.code}${form.phone}`,
         deliveryNotes: [
           form.landmark.trim() ? `Landmark: ${form.landmark.trim()}` : "",
@@ -2149,8 +2096,7 @@ export default function CheckoutPage() {
                       </h2>
 
                       <p className="mt-2 text-sm leading-6 text-black/45">
-                        Select any international telephone code. Delivery is
-                        currently available in Lebanon only.
+                        Select any international telephone code. Delivery is available in {deliveryCountries.join(", ")}.
                       </p>
                     </div>
 
@@ -2403,8 +2349,7 @@ export default function CheckoutPage() {
                           </h2>
 
                           <p className="mt-2 text-sm leading-6 text-black/45">
-                            Delivery is currently available in {deliveryCountry}
-                            . Additional countries are coming soon.
+                            Delivery is available in {deliveryCountries.join(", ")}.
                           </p>
                         </div>
 
@@ -2625,33 +2570,22 @@ export default function CheckoutPage() {
                             <select
                               id="country"
                               value={form.country}
-                              onChange={(event) =>
-                                updateField("country", event.target.value)
-                              }
+                              onChange={(event) => {
+                                enterDifferentAddress();
+                                updateField("country", event.target.value);
+                              }}
                               className={`${fieldInputClass(
                                 false,
                               )} appearance-none pr-12`}
                             >
-                              {deliveryCountries.map((country) => (
-                                <option
-                                  key={country.name}
-                                  value={country.name}
-                                  disabled={!country.enabled}
-                                >
-                                  {country.flag}{" "}
-                                  {country.enabled
-                                    ? country.name
-                                    : `${country.name} — Coming soon`}
-                                </option>
-                              ))}
+                              <DeliveryCountryOptions value={form.country} />
                             </select>
 
                             <ChevronDown className="pointer-events-none absolute right-4 top-1/2 mt-1 h-4 w-4 -translate-y-1/2 text-black/40" />
                           </div>
 
                           <p className="mt-2 text-[10px] uppercase tracking-[0.12em] text-black/35">
-                            Delivery is currently available in {deliveryCountry}
-                            .
+                            Delivery is available in {deliveryCountries.join(", ")}.
                           </p>
                         </div>
 

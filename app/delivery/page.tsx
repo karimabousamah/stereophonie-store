@@ -30,8 +30,8 @@ function createDeliveryFacts(
     {
       icon: MapPin,
       label: "Coverage",
-      value: settings.deliveryCountry,
-      description: `Delivery is currently configured for ${settings.deliveryCountry}.`,
+      value: settings.deliveryCountries.join(", "),
+      description: `Delivery is currently configured for ${settings.deliveryCountries.join(", ")}.`,
     },
     {
       icon: BadgeDollarSign,

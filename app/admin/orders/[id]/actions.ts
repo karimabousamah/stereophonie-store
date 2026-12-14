@@ -171,6 +171,7 @@ export async function updateOrderStatus(
     .update({
       status,
       status_updated_at: updatedAt,
+      updated_at: updatedAt,
 
       /*
        * Completing either a delivery or pickup order
@@ -266,6 +267,7 @@ export async function updatePaymentStatus(
     .from("orders")
     .update({
       payment_status: paymentStatus,
+      updated_at: new Date().toISOString(),
     })
     .eq("id", orderId);
 
@@ -296,6 +298,7 @@ export async function saveAdminNotes(
     .from("orders")
     .update({
       admin_notes: cleanNotes.length > 0 ? cleanNotes : null,
+      updated_at: new Date().toISOString(),
     })
     .eq("id", orderId);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   AlertCircle,
@@ -15,6 +15,11 @@ import {
 } from "lucide-react";
 
 import { createProduct } from "./actions";
+import {
+  openDuplicateProduct,
+  readDuplicateProduct,
+  type DuplicateProductSnapshot,
+} from "@/lib/admin-product-duplication";
 import {
   uploadImagesBeforeProductSubmission,
   type DirectUploadSelectedImage,
@@ -59,6 +64,7 @@ type ProductFormProps = {
 
   brands: Brand[];
   errorMessage?: string;
+  duplicateToken?: string;
 };
 
 function createInitialVariants(): AdminElectronicsVariant[] {
@@ -105,16 +111,121 @@ function SectionHeader({
   );
 }
 
-export default function ProductForm({
+export default function ProductForm(props: ProductFormProps) {
+  const token = props.duplicateToken;
+
+  const [loaded, setLoaded] = useState<{
+    token: string;
+    snapshot?: DuplicateProductSnapshot;
+    error?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+
+    try {
+      const snapshot = readDuplicateProduct(token);
+
+      const validOrganization =
+        (!snapshot.brandId ||
+          props.brands.some(
+            (brand) => brand.id === snapshot.brandId,
+          )) &&
+        snapshot.categoryIds.every(
+          (id) => props.categories.some(
+            (category) => category.id === id,
+          ),
+        ) &&
+        snapshot.subcategoryIds.every(
+          (id) => props.subcategories.some(
+            (subcategory) => subcategory.id === id,
+          ),
+        );
+
+      if (!validOrganization) {
+        throw new Error(
+          "A copied brand or category is no longer available. Review the original product organization before duplicating.",
+        );
+      }
+
+      setLoaded({ token, snapshot });
+    } catch (error) {
+      setLoaded({
+        token,
+        error:
+          error instanceof Error
+            ? error.message
+            : "The duplicate could not be loaded.",
+      });
+    }
+  }, [
+    token,
+    props.brands,
+    props.categories,
+    props.subcategories,
+  ]);
+
+  if (!token) {
+    return <ProductFormEditor {...props} />;
+  }
+
+  if (!loaded || loaded.token !== token) {
+    return (
+      <p role="status" aria-live="polite">
+        Preparing duplicate product...
+      </p>
+    );
+  }
+
+  if (!loaded.snapshot) {
+    return (
+      <div>
+        <ProductActionNotice
+          variant="error"
+          title="Product not duplicated"
+          message={loaded.error ?? "The duplicate could not be loaded."}
+        />
+        <a href="/admin/products/new">Open a blank product editor</a>
+      </div>
+    );
+  }
+
+  return (
+    <ProductFormEditor
+      key={token}
+      {...props}
+      duplicate={loaded.snapshot}
+    />
+  );
+}
+
+function ProductFormEditor({
   categories: initialCategories,
   subcategories: initialSubcategories,
   brands,
   errorMessage,
-}: ProductFormProps) {
+  duplicate,
+}: ProductFormProps & {
+  duplicate?: DuplicateProductSnapshot;
+}) {
   const [categories, setCategories] =
     useState<typeof initialCategories>(initialCategories);
   const [subcategories, setSubcategories] =
     useState<typeof initialSubcategories>(initialSubcategories);
+
+  /*
+   * ADMIN V94.6 — Synchronize refreshed catalogue names.
+   *
+   * Keep selected IDs independent from their display names.
+   * A server refresh must not reset product selections.
+   */
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
+
+  useEffect(() => {
+    setSubcategories(initialSubcategories);
+  }, [initialSubcategories]);
 
   const formRef = useRef<HTMLFormElement>(null);
   const directUploadedImagesInputRef = useRef<HTMLInputElement>(null);
@@ -131,7 +242,13 @@ export default function ProductForm({
    * a React ref does not itself trigger a re-render.
    */
   const resolvedIntentInputRef = useRef<HTMLInputElement>(null);
-  const [productName, setProductName] = useState("");
+  const [productName, setProductName] =
+    useState(duplicate?.name ?? "");
+
+  const [productDescription, setProductDescription] =
+    useState(duplicate?.description ?? "");
+
+  const [duplicateError, setDuplicateError] = useState("");
   const [selectedImages, setSelectedImages] = useState<
     DirectUploadSelectedImage[]
   >([]);
@@ -160,27 +277,46 @@ export default function ProductForm({
   const cancelSubmissionRef = useRef(false);
 
   const [variants, setVariants] = useState<AdminElectronicsVariant[]>(
-    createInitialVariants,
+    () => duplicate?.variants ?? createInitialVariants(),
   );
 
-  const [placementSelection, setPlacementSelection] = useState({
-    featured: false,
-    trending: false,
-    newArrival: false,
-  });
+  const [placementSelection, setPlacementSelection] = useState(
+    duplicate?.placement ?? {
+      featured: false,
+      trending: false,
+      newArrival: false,
+    },
+  );
 
   const [
     selectedCategoryIds,
     setSelectedCategoryIds,
-  ] = useState<string[]>([]);
+  ] = useState<string[]>(duplicate?.categoryIds ?? []);
 
   const [
     selectedSubcategoryIds,
     setSelectedSubcategoryIds,
-  ] = useState<string[]>([]);
+  ] = useState<string[]>(duplicate?.subcategoryIds ?? []);
+
+  const [selectedBrandId, setSelectedBrandId] =
+    useState(duplicate?.brandId ?? "");
 
   const [selectedBrandName, setSelectedBrandName] =
-    useState("");
+    useState(
+      brands.find(
+        (brand) => brand.id === duplicate?.brandId,
+      )?.name ?? "",
+    );
+
+  useEffect(() => {
+    const currentBrand = brands.find(
+      (brand) => brand.id === selectedBrandId,
+    );
+
+    if (currentBrand) {
+      setSelectedBrandName(currentBrand.name);
+    }
+  }, [brands, selectedBrandId]);
 
   const selectedSubcategoryRows =
     useMemo(
@@ -1059,6 +1195,14 @@ export default function ProductForm({
 
   return (
     <div className="st-admin-edit-composition-v2">
+      {duplicateError && (
+        <ProductActionNotice
+          variant="error"
+          title="Product not duplicated"
+          message={duplicateError}
+          onDismiss={() => setDuplicateError("")}
+        />
+      )}
       {(errorMessage || submissionError) && (
         <ProductActionNotice
           key={`new-product-error-${submissionError || errorMessage}`}
@@ -1273,7 +1417,7 @@ export default function ProductForm({
             regular_price: variant.regular_price,
             sale_price: variant.sale_price,
             stock_quantity: variant.stock_quantity,
-            low_stock_threshold: variant.low_stock_threshold,
+            low_stock_threshold: 1,
             availability_status: variant.availability_status,
           })),
         )}
@@ -1301,6 +1445,27 @@ export default function ProductForm({
         actionBar={
           <ProductSaveBar
             productName={productName}
+            onDuplicate={() => {
+              setDuplicateError("");
+
+              try {
+                openDuplicateProduct({
+                  name: productName,
+                  description: productDescription,
+                  brandId: selectedBrandId,
+                  categoryIds: selectedCategoryIds,
+                  subcategoryIds: selectedSubcategoryIds,
+                  placement: placementSelection,
+                  variants,
+                });
+              } catch (error) {
+                setDuplicateError(
+                  error instanceof Error
+                    ? error.message
+                    : "The product could not be duplicated.",
+                );
+              }
+            }}
             isSubmitting={isSubmitting}
             progress={processingPercentage}
             statusText={
@@ -1352,11 +1517,11 @@ export default function ProductForm({
 
                   <ProductBrandPicker
                     brands={brands}
-                    onBrandChange={(brand) =>
-                      setSelectedBrandName(
-                        brand?.name ?? "",
-                      )
-                    }
+                    defaultValue={duplicate?.brandId ?? ""}
+                    onBrandChange={(brand) => {
+                      setSelectedBrandId(brand?.id ?? "");
+                      setSelectedBrandName(brand?.name ?? "");
+                    }}
                   />
                 </div>
 
@@ -1586,6 +1751,10 @@ export default function ProductForm({
               <textarea
                 id="description"
                 name="description"
+                value={productDescription}
+                onChange={(event) =>
+                  setProductDescription(event.target.value)
+                }
                 rows={5}
                 placeholder="Describe the product, important specifications, compatibility, warranty and what is included."
               className="st-admin-product-description-focus-real"

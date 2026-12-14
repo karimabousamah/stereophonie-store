@@ -35,6 +35,8 @@ import {
 import ProductSaveBar from "@/components/admin/products/v2/product-save-bar";
 
 import { deleteProduct, updateProduct } from "./actions";
+import { openDuplicateProduct } from "@/lib/admin-product-duplication";
+import ProductActionNotice from "@/components/admin/products/product-action-notice";
 import { rememberProductSaveScrollPosition } from "@/components/admin/product-save-result-scroll";
 
 type AvailabilityStatus =
@@ -107,7 +109,7 @@ function createInitialVariants(
       ) === 0
         ? ""
         : variant.stock_quantity ?? 0,
-    low_stock_threshold: variant.low_stock_threshold ?? 1,
+    low_stock_threshold: 1,
     availability_status: variant.availability_status,
   }));
 }
@@ -167,6 +169,20 @@ export default function EditProductForm({
   const [subcategories, setSubcategories] =
     useState<typeof initialSubcategories>(initialSubcategories);
 
+  /*
+   * ADMIN V94.6 — Synchronize refreshed catalogue names.
+   *
+   * Keep selected IDs independent from their display names.
+   * A server refresh must not reset product selections.
+   */
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
+
+  useEffect(() => {
+    setSubcategories(initialSubcategories);
+  }, [initialSubcategories]);
+
   const [deletePending, startDeleteTransition] = useTransition();
 
   const [placementSelection, setPlacementSelection] = useState({
@@ -201,6 +217,7 @@ export default function EditProductForm({
   }
 
   const [productName, setProductName] = useState(product.name);
+  const [duplicateError, setDuplicateError] = useState("");
 
   const initialCategoryIds =
     Array.from(
@@ -262,6 +279,16 @@ export default function EditProductForm({
     useState(
       initialBrandName,
     );
+
+  useEffect(() => {
+    const currentBrand = brands.find(
+      (brand) => brand.id === selectedBrandId,
+    );
+
+    if (currentBrand) {
+      setSelectedBrandName(currentBrand.name);
+    }
+  }, [brands, selectedBrandId]);
 
   const selectedSubcategoryRows =
     useMemo(
@@ -624,6 +651,14 @@ export default function EditProductForm({
   return (
     <div>
       <div className="st-admin-edit-composition-v2">
+        {duplicateError && (
+          <ProductActionNotice
+            variant="error"
+            title="Product not duplicated"
+            message={duplicateError}
+            onDismiss={() => setDuplicateError("")}
+          />
+        )}
 <form
         id="st-edit-product-form"
           className="st-admin-product-editor-form"
@@ -944,7 +979,7 @@ export default function EditProductForm({
               regular_price: variant.regular_price,
               sale_price: variant.sale_price,
               stock_quantity: variant.stock_quantity,
-              low_stock_threshold: variant.low_stock_threshold,
+              low_stock_threshold: 1,
               availability_status: variant.availability_status,
             })),
           )}
@@ -978,6 +1013,27 @@ export default function EditProductForm({
             actionBar={
               <ProductSaveBar
                 productName={productName}
+                onDuplicate={() => {
+                  setDuplicateError("");
+
+                  try {
+                    openDuplicateProduct({
+                      name: productName,
+                      description: productDescription,
+                      brandId: selectedBrandId,
+                      categoryIds: selectedCategoryIds,
+                      subcategoryIds: selectedSubcategoryIds,
+                      placement: placementSelection,
+                      variants,
+                    });
+                  } catch (error) {
+                    setDuplicateError(
+                      error instanceof Error
+                        ? error.message
+                        : "The product could not be duplicated.",
+                    );
+                  }
+                }}
                 isSubmitting={productSaveState !== "idle"}
                 progress={
                   productSaveState === "idle"

@@ -1,0 +1,1294 @@
+
+/* ADMIN V92 NOTIFICATIONS V2 */
+
+html body .st3-admin #st-admin-notifications-v2 {
+  width: 100%;
+  min-width: 0;
+  padding: 20px 24px 32px;
+  color: #252a31;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+#st-admin-notifications-v2 *,
+#st-admin-notifications-v2 *::before,
+#st-admin-notifications-v2 *::after {
+  box-sizing: border-box;
+}
+
+#st-admin-notifications-v2 .nv2-inner {
+  width: 100%;
+  max-width: 1540px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+#st-admin-notifications-v2 .nv2-stats {
+  display: grid !important;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px;
+  margin: 0 0 15px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#st-admin-notifications-v2 .nv2-stat {
+  min-width: 0;
+  min-height: 109px;
+  padding: 14px 15px;
+  background: #fff !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#st-admin-notifications-v2 .nv2-stat > span {
+  display: block;
+  font-size: 10px;
+  font-weight: 640;
+  color: #7b8590 !important;
+}
+
+#st-admin-notifications-v2 .nv2-stat > strong {
+  display: block;
+  margin-top: 12px;
+  font-size: 24px;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  color: #252a31 !important;
+}
+
+#st-admin-notifications-v2 .nv2-stat > small {
+  display: block;
+  margin-top: 7px;
+  font-size: 9px;
+  color: #9ba3ab !important;
+}
+
+#st-admin-notifications-v2 .nv2-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+#st-admin-notifications-v2 .nv2-context {
+  font-size: 11px;
+  font-weight: 600;
+  color: #737a82;
+}
+
+html body #st-admin-notifications-v2 .nv2-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px;
+  width: auto;
+  height: 34px;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  border: 1px solid #a7aaae !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #303030 !important;
+  box-shadow: none !important;
+  font: inherit;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease !important;
+}
+
+#st-admin-notifications-v2 .nv2-button > svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 13px;
+  margin: 0 !important;
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+html body #st-admin-notifications-v2
+.nv2-button:not(:disabled):hover {
+  border-color: #62676b !important;
+  background: #f5f5f6 !important;
+}
+
+#st-admin-notifications-v2 .nv2-button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+
+#st-admin-notifications-v2 .nv2-directory {
+  overflow: hidden;
+  min-width: 0;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 11px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+#st-admin-notifications-v2 .nv2-tools,
+#st-admin-notifications-v2 .nv2-categories {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+#st-admin-notifications-v2 .nv2-categories {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+#st-admin-notifications-v2 .nv2-directory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+#st-admin-notifications-v2
+.nv2-directory-head > div:first-child > strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 710;
+  color: #292e34;
+}
+
+#st-admin-notifications-v2
+.nv2-directory-head > div:first-child > small {
+  display: block;
+  margin-top: 3px;
+  font-size: 10px;
+  color: #969ea7;
+}
+
+#st-admin-notifications-v2 .nv2-count {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+#st-admin-notifications-v2 .nv2-count strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+#st-admin-notifications-v2 .nv2-count span {
+  font-size: 8px;
+  color: #818589;
+}
+
+#st-admin-notifications-v2 .nv2-columns,
+#st-admin-notifications-v2 .nv2-row {
+  display: grid;
+  grid-template-columns:
+    minmax(180px,1fr) 130px 85px 180px;
+  align-items: center;
+  gap: 12px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+#st-admin-notifications-v2 .nv2-columns {
+  min-height: 35px;
+  border-bottom: 1px solid #e5e8eb;
+  background: #fafbfc;
+  color: #98a1aa;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+
+#st-admin-notifications-v2
+.nv2-columns > span:not(:first-child) {
+  text-align: center;
+}
+
+#st-admin-notifications-v2 .nv2-row {
+  min-height: 76px;
+  padding-top: 11px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #e5e8eb;
+  background: #fff;
+  transition: background-color 160ms ease;
+}
+
+#st-admin-notifications-v2 .nv2-row:last-child {
+  border-bottom: 0;
+}
+
+#st-admin-notifications-v2 .nv2-row:hover {
+  background: #f8f9fa;
+}
+
+#st-admin-notifications-v2 .nv2-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#st-admin-notifications-v2 .nv2-description strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 705;
+  line-height: 1.5;
+  color: #252a31;
+}
+
+#st-admin-notifications-v2 .nv2-description small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #89929c;
+}
+
+#st-admin-notifications-v2 .nv2-category {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: #646b73;
+}
+
+#st-admin-notifications-v2 .nv2-status {
+  display: flex;
+  justify-content: center;
+}
+
+#st-admin-notifications-v2 .nv2-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 21px;
+  padding: 3px 8px;
+  border: 1px solid #cdd2d7;
+  border-radius: 999px;
+  background: #f4f5f6;
+  color: #525a61;
+  font-size: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color 160ms,
+    border-color 160ms, color 160ms;
+}
+
+#st-admin-notifications-v2 .nv2-pill[data-read="true"] {
+  background: #fff;
+  border-color: #e0e3e6;
+  color: #9299a0;
+}
+
+#st-admin-notifications-v2 .nv2-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html body #st-admin-notifications-v2 .nv2-compact {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 7px !important;
+  border-color: #d8d8d8 !important;
+  border-radius: 5px !important;
+  font-size: 9.5px !important;
+  font-weight: 550 !important;
+  gap: 4px;
+}
+
+#st-admin-notifications-v2 .nv2-compact > svg {
+  width: 10px !important;
+  height: 10px !important;
+  flex: 0 0 10px;
+}
+
+#st-admin-notifications-v2 .nv2-results {
+  min-height: 194px;
+  background: #fff;
+}
+
+#st-admin-notifications-v2 .nv2-empty {
+  display: flex;
+  min-height: 194px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 24px;
+  text-align: center;
+  animation: nv2-fade-in 220ms ease both;
+}
+
+#st-admin-notifications-v2 .nv2-empty > svg {
+  width: 27px;
+  height: 27px;
+  color: #a2abb4;
+}
+
+#st-admin-notifications-v2 .nv2-empty strong {
+  color: #252a31;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#st-admin-notifications-v2 .nv2-empty p {
+  color: #89929c;
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+html body #st-admin-notifications-v2
+.nv2-mark[data-confirming="true"] {
+  background: #eff8f2 !important;
+  color: #278451 !important;
+  border-color: #b9dfca !important;
+  opacity: 1 !important;
+}
+
+#st-admin-notifications-v2
+.nv2-mark[data-confirming="true"] > svg {
+  animation: nv2-check 300ms ease both !important;
+}
+
+#st-admin-notifications-v2
+.nv2-rows[data-exiting="true"] {
+  animation: nv2-fade-out 320ms ease both;
+  pointer-events: none;
+}
+
+#st-admin-notifications-v2 .nv2-spinning {
+  animation: nv2-spin 900ms linear infinite !important;
+}
+
+#st-admin-notifications-v2 .nv2-notice {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid #dfe4e9;
+  border-radius: 8px;
+  background: #fff;
+  color: #555e66;
+  font-size: 11px;
+}
+
+#st-admin-notifications-v2 .nv2-footer {
+  margin: 12px 2px 0;
+  color: #89929c;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+#st-admin-notifications-v2
+:is(button,a):focus-visible {
+  outline: 2px solid #262a2e !important;
+  outline-offset: 2px;
+}
+
+@keyframes nv2-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes nv2-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes nv2-check {
+  0% { scale: .85; }
+  55% { scale: 1.12; }
+  100% { scale: 1; }
+}
+
+@keyframes nv2-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1220px) {
+  #st-admin-notifications-v2 .nv2-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 1050px) {
+  #st-admin-notifications-v2 .nv2-columns {
+    display: none;
+  }
+
+  #st-admin-notifications-v2 .nv2-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  #st-admin-notifications-v2 .nv2-description {
+    grid-column: 1 / -1;
+  }
+
+  #st-admin-notifications-v2 .nv2-category {
+    text-align: left;
+  }
+
+  #st-admin-notifications-v2 .nv2-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-notifications-v2 {
+    padding: 14px 12px 24px;
+  }
+
+  #st-admin-notifications-v2 .nv2-tools {
+    flex-wrap: wrap;
+  }
+
+  #st-admin-notifications-v2 .nv2-stat {
+    padding: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #st-admin-notifications-v2 * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* END ADMIN V92 NOTIFICATIONS V2 */
+
+
+/* ===== ADMIN V92.1 NOTIFICATIONS EXACT PARITY START ===== */
+
+
+html body .st3-admin #st-admin-notifications-v2 .nv2-search {
+  position: relative; display: flex; align-items: center;
+  flex: 1 1 auto; min-width: 0;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search > svg {
+  position: absolute; left: 13px; z-index: 1; width: 15px; height: 15px;
+  pointer-events: none; color: #9aa3ad;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search input {
+  display: block; width: 100%; height: 41px; min-height: 41px;
+  margin: 0; padding: 0 42px 0 38px;
+  border: 1px solid #d9dde2 !important; border-radius: 7px !important;
+  background: #fff !important; color: #252a31 !important;
+  box-shadow: none !important; outline: none !important;
+  font-size: 11px; font-weight: 500;
+  transition: border-color 160ms ease,box-shadow 160ms ease;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search input::placeholder { color: #a0a6ae; }
+html body .st3-admin #st-admin-notifications-v2 .nv2-search input:focus {
+  border-color: #262a2e !important; box-shadow: 0 0 0 1px #262a2e !important;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search button {
+  position: absolute; right: 8px; top: 50%; display: flex;
+  align-items: center; justify-content: center;
+  width: 28px; height: 28px; padding: 0;
+  transform: translateY(-50%) !important;
+  border: 1px solid transparent !important; border-radius: 5px !important;
+  background: transparent !important; color: rgba(29, 29, 31, .48); cursor: pointer;
+  box-shadow: none !important; translate: none !important; scale: 1 !important;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search button svg {
+  display: block; width: 14px; height: 14px; margin: 0;
+  transform: none !important; translate: none !important; animation: none !important;
+  transition: color 150ms ease !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-notifications-v2 .nv2-search button:hover {
+    background: transparent !important; color: #b42318 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: translateY(-50%) !important;
+  }
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-notifications-v2 .nv2-search button:hover svg {
+    transform: none !important; color: #b42318 !important;
+  }
+}
+html body .st3-admin #st-admin-notifications-v2 .nv2-search button:focus-visible,
+html body .st3-admin #st-admin-notifications-v2 .nv2-view:focus-visible {
+  outline: 2px solid #252a31 !important; outline-offset: 2px;
+}
+html body .st3-admin #st-admin-notifications-v2 a.nv2-view {
+  box-sizing: border-box !important;
+  display: inline-flex !important; align-items: center !important;
+  justify-content: center !important; gap: 4px !important;
+  height: 26px !important; min-height: 26px !important;
+  margin: 0 !important; padding: 0 7px !important;
+  border: 1px solid #d8d8d8 !important; border-radius: 5px !important;
+  background: #fff !important; color: #515154 !important;
+  box-shadow: none !important; text-decoration: none !important;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 9.5px !important; font-weight: 550 !important;
+  line-height: 1 !important; letter-spacing: 0 !important;
+  white-space: nowrap !important; cursor: pointer !important;
+  transform: none !important; translate: none !important;
+  scale: 1 !important; rotate: 0deg !important;
+  transition: border-color 120ms ease,background-color 120ms ease,color 120ms ease !important;
+}
+html body .st3-admin #st-admin-notifications-v2 a.nv2-view > span {
+  font-size: 9.5px !important; font-weight: 550 !important;
+  line-height: 1 !important; margin: 0 !important; padding: 0 !important;
+  transform: none !important;
+}
+html body .st3-admin #st-admin-notifications-v2 a.nv2-view > svg {
+  width: 10px !important; height: 10px !important;
+  min-width: 10px !important; min-height: 10px !important;
+  max-width: 10px !important; max-height: 10px !important;
+  flex: 0 0 10px !important; margin: 0 !important;
+  transform: none !important; translate: none !important;
+  scale: 1 !important; rotate: 0deg !important; animation: none !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-notifications-v2 a.nv2-view:hover {
+    border-color: #8a8a8a !important;
+    background: #f6f6f7 !important; color: #303030 !important;
+    transform: none !important; translate: none !important;
+  }
+}
+html body .st3-admin #st-admin-notifications-v2 a.nv2-view:focus-visible {
+  outline: 1px solid #303030 !important; outline-offset: 2px !important;
+}
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-notifications-v2 .nv2-search { flex: 1 1 100%; }
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters {
+  box-sizing: border-box !important;
+
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+
+  gap: 2px !important;
+
+  margin: 0 !important;
+  padding: 3px !important;
+
+  border: 1px solid #d4d6d8 !important;
+  border-radius: 8px !important;
+
+  background: #f6f6f7 !important;
+  background-color: #f6f6f7 !important;
+
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button {
+  all: unset !important;
+
+  box-sizing: border-box !important;
+
+  position: relative !important;
+
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 0 auto !important;
+
+  gap: 6px !important;
+
+  margin: 0 !important;
+  padding: 0 10px !important;
+
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+
+  background: transparent !important;
+  background-color: transparent !important;
+
+  color: #6f7377 !important;
+
+  font-family: inherit !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+
+  cursor: pointer !important;
+
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease !important;
+}
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button
+> span {
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: inherit !important;
+
+  font: inherit !important;
+  line-height: 1 !important;
+
+  transform: none !important;
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button
+> small {
+  box-sizing: border-box !important;
+
+  min-width: 18px !important;
+  height: 18px !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  margin: 0 !important;
+  padding: 0 5px !important;
+
+  border: 0 !important;
+  border-radius: 999px !important;
+
+  background: #e9eaeb !important;
+  background-color: #e9eaeb !important;
+
+  color: #7c8084 !important;
+
+  font-family: inherit !important;
+  font-size: 8px !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+
+  white-space: nowrap !important;
+
+  transform: none !important;
+  translate: none !important;
+
+  transition:
+    background-color 140ms ease,
+    color 140ms ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body
+  #st-admin-notifications-v2
+  .nv2-filters
+  > button:not(.is-active):hover {
+    border-color: #dedede !important;
+
+    background: #eeeeef !important;
+    background-color: #eeeeef !important;
+
+    color: #303030 !important;
+
+    box-shadow: none !important;
+
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  html body
+  #st-admin-notifications-v2
+  .nv2-filters
+  > button:not(.is-active):hover
+  > small {
+    background: #dedfe1 !important;
+    background-color: #dedfe1 !important;
+
+    color: #5f6367 !important;
+  }
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button.is-active,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button.is-active:hover,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button.is-active:active {
+  border-color: #202223 !important;
+
+  background: #ffffff !important;
+  background-color: #ffffff !important;
+
+  color: #202223 !important;
+
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button.is-active
+> small {
+  background: #ececed !important;
+  background-color: #ececed !important;
+
+  color: #5f6367 !important;
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button:focus-visible {
+  outline: 2px solid rgba(48, 48, 48, 0.18) !important;
+  outline-offset: 2px !important;
+
+  transform: none !important;
+}
+
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button:hover,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button:focus,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button:focus-visible,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button:active,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button
+> span,
+html body
+#st-admin-notifications-v2
+.nv2-filters
+> button
+> small {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-notifications-v2 .nv2-filters {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+}
+
+/* Consistent and symmetrical workspace boundaries. */
+
+html body .st3-admin #st-admin-notifications-v2 {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: 20px 24px 32px !important;
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+> .nv2-inner {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 1540px !important;
+  min-width: 0 !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-inner > .nv2-stats,
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-inner > .nv2-toolbar,
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-inner > .nv2-directory {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  translate: none !important;
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-toolbar {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+}
+
+
+/* Category selector stays on the right of the search field. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-tools {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-tools > .nv2-search {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-tools > .nv2-filters {
+  flex: 0 0 auto !important;
+  max-width: 100% !important;
+  margin-left: auto !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-filters > button:disabled {
+  cursor: default !important;
+  opacity: .65 !important;
+}
+
+
+/* Search clear control must never move. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-search > button,
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-search > button:is(:hover,:active,:focus,:focus-visible) {
+  top: 50% !important;
+  right: 8px !important;
+  width: 28px !important;
+  height: 28px !important;
+  transform: translateY(-50%) !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-search > button > svg {
+  margin: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+  transition: color 150ms ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-search > button:hover,
+
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-search > button:hover > svg {
+    color: #b42318 !important;
+  }
+}
+
+
+/* Neutral loading, empty and error states.
+   Remove inherited green surfaces and rounded borders. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-directory > .nv2-results {
+  display: block !important;
+  min-height: 194px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-results > .nv2-empty {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  min-height: 194px !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 30px 18px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  text-align: center !important;
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-empty > svg {
+  display: block !important;
+  width: 27px !important;
+  height: 27px !important;
+  margin: 0 !important;
+  color: #a2abb4 !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-empty > strong {
+  margin: 3px 0 0 !important;
+  color: #252a31 !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-align: center !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-empty > p {
+  margin: 0 !important;
+  color: #89929c !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  text-align: center !important;
+}
+
+
+/* Flat directory rows with uninterrupted separators. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-rows {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+article.nv2-row,
+
+html body .st3-admin #st-admin-notifications-v2
+article.nv2-row:is(:hover,:active,:focus-within) {
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e5e8eb !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  cursor: pointer !important;
+  transition: background-color 160ms ease !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+article.nv2-row:last-child {
+  border-bottom: 0 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .st3-admin #st-admin-notifications-v2
+  article.nv2-row:hover {
+    background: #f8f9fa !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+
+
+/* Canonical View control: no motion in any interaction state. */
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view,
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view:is(:hover,:active,:focus,:focus-visible),
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view > span,
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view > svg {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view:hover {
+  border-color: #8a8a8a !important;
+  background: #f6f6f7 !important;
+  color: #303030 !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+a.nv2-view > svg {
+  width: 10px !important;
+  height: 10px !important;
+  margin: 0 !important;
+  transition: color 120ms ease !important;
+}
+
+
+/* Responsive parity with the approved directory pages. */
+
+@media (max-width: 1050px) {
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-tools {
+    flex-wrap: wrap !important;
+  }
+
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-tools > .nv2-search {
+    flex: 1 1 100% !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-notifications-v2 {
+    padding: 14px 12px 24px !important;
+  }
+
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-filters {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-tools > .nv2-filters {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html body .st3-admin #st-admin-notifications-v2 {
+    padding: 12px 9px 20px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-notifications-v2 * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V92.1 NOTIFICATIONS EXACT PARITY END ===== */
+
+
+/* ===== ADMIN V92.2 NOTIFICATIONS FINAL REFINEMENTS START ===== */
+
+/* Canonical green Read badge, matching Active coupons. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-pill[data-read="true"] {
+  background: #ecf8f1 !important;
+  background-color: #ecf8f1 !important;
+  border-color: #c8e6d4 !important;
+  color: #227749 !important;
+}
+
+/* Canonical orange Unread badge, matching Disabled coupons. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-pill[data-read="false"] {
+  background: #fff8ee !important;
+  background-color: #fff8ee !important;
+  border-color: #f0d8b0 !important;
+  color: #ad7723 !important;
+}
+
+/* Preserve text-only badge architecture and typography. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-pill {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease !important;
+}
+
+
+/* Unified filter selector beside the search field. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-tools > .nv2-filters {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-tools > .nv2-search {
+  min-width: 160px !important;
+}
+
+
+/* Mark all as read and Refresh activity share one toolbar. */
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-toolbar {
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-toolbar > button,
+
+html body .st3-admin #st-admin-notifications-v2
+.nv2-toolbar > button:is(:hover,:active,:focus) {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+
+/* ===== ADMIN V92.3 FINAL NOTIFICATION FLOW START ===== */
+
+/* ProductActionNotice participates in normal page flow.
+   Its existing enter, shown and exit states smoothly
+   expand and collapse the space above the statistics.
+
+   No overlay positioning.
+   No duplicated animation implementation.
+   No changes to the canonical notification component. */
+
+/* ===== ADMIN V92.3 FINAL NOTIFICATION FLOW END ===== */
+
+
+/* Keep equal page margins at smaller viewport widths. */
+
+@media (max-width: 1050px) {
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-tools > .nv2-search {
+    min-width: 0 !important;
+    flex: 1 1 100% !important;
+  }
+
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-tools > .nv2-filters {
+    width: 100% !important;
+    flex: 0 1 100% !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-notifications-v2
+  .nv2-pill {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V92.2 NOTIFICATIONS FINAL REFINEMENTS END ===== */
+
+/* ===== ADMIN V92.5 CANONICAL LOADING ===== */
+
+/* Restore the original heading and shared loading section.
+   Initial loading and manual refresh use identical markup.
+   Existing V92.1 loading and directory styles remain canonical. */
+
+/* ===== END ADMIN V92.5 CANONICAL LOADING ===== */

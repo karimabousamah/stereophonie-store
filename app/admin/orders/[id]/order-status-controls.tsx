@@ -1,22 +1,21 @@
 "use client";
 
 import {
-  AlertTriangle,
   Check,
   CheckCircle2,
   CircleDollarSign,
   Clock3,
   FileText,
-  Loader2,
   Package,
   Save,
+  Trash2,
   Store,
   Truck,
-  X,
   XCircle,
 } from "lucide-react";
-import { useEffect, useState, useTransition } from "react";
-import { createPortal } from "react-dom";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import OrderDetailsTopNotice from "./order-details-top-notice";
 
 import {
   saveAdminNotes,
@@ -42,19 +41,6 @@ type OrderStatusControlsProps = {
   initialAdminNotes: string;
   fulfillmentMethod: "delivery" | "pickup";
 };
-
-type ConfirmationState =
-  | {
-      type: "order";
-      value: OrderStatus;
-      label: string;
-    }
-  | {
-      type: "payment";
-      value: PaymentStatus;
-      label: string;
-    }
-  | null;
 
 const deliveryOrderStatuses: {
   value: OrderStatus;
@@ -169,6 +155,7 @@ export default function OrderStatusControls({
   initialAdminNotes,
   fulfillmentMethod,
 }: OrderStatusControlsProps) {
+  const router = useRouter();
   const orderStatuses =
     fulfillmentMethod === "pickup"
       ? pickupOrderStatuses
@@ -182,7 +169,7 @@ export default function OrderStatusControls({
 
   const [adminNotes, setAdminNotes] = useState(initialAdminNotes);
   const [savedNotes, setSavedNotes] = useState(initialAdminNotes);
-  const [confirmation, setConfirmation] = useState<ConfirmationState>(null);
+  const [noticeKey, setNoticeKey] = useState(0);
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState<"success" | "error" | "">("");
   const [isPending, startTransition] = useTransition();
@@ -193,31 +180,15 @@ export default function OrderStatusControls({
     (status) => status.value === selectedStatus,
   );
 
-  useEffect(() => {
-    if (!message) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setMessage("");
-      setMessageType("");
-    }, 4500);
-
-    return () => window.clearTimeout(timeout);
-  }, [message]);
-
   function requestOrderStatus(status: OrderStatus, label: string) {
     if (status === selectedStatus) {
       return;
     }
 
-    if (status === "cancelled" || status === "completed") {
-      setConfirmation({
-        type: "order",
-        value: status,
-        label,
-      });
-
+    if (
+      (status === "cancelled" || status === "completed") &&
+      !window.confirm(`Change order status to ${label}? Please confirm this is correct.`)
+    ) {
       return;
     }
 
@@ -229,13 +200,10 @@ export default function OrderStatusControls({
       return;
     }
 
-    if (paymentStatus === "refunded") {
-      setConfirmation({
-        type: "payment",
-        value: paymentStatus,
-        label,
-      });
-
+    if (
+      paymentStatus === "refunded" &&
+      !window.confirm(`Change payment status to ${label}? Please confirm this is correct.`)
+    ) {
       return;
     }
 
@@ -247,7 +215,6 @@ export default function OrderStatusControls({
 
     setSelectedStatus(status);
     setMessage("");
-    setConfirmation(null);
 
     startTransition(async () => {
       const result = await updateOrderStatus(orderId, status);
@@ -260,6 +227,8 @@ export default function OrderStatusControls({
 
       setMessage(result.message);
       setMessageType(result.success ? "success" : "error");
+      setNoticeKey((value) => value + 1);
+      if (result.success) router.refresh();
     });
   }
 
@@ -268,7 +237,6 @@ export default function OrderStatusControls({
 
     setSelectedPaymentStatus(paymentStatus);
     setMessage("");
-    setConfirmation(null);
 
     startTransition(async () => {
       const result = await updatePaymentStatus(orderId, paymentStatus);
@@ -279,20 +247,9 @@ export default function OrderStatusControls({
 
       setMessage(result.message);
       setMessageType(result.success ? "success" : "error");
+      setNoticeKey((value) => value + 1);
+      if (result.success) router.refresh();
     });
-  }
-
-  function confirmChange() {
-    if (!confirmation) {
-      return;
-    }
-
-    if (confirmation.type === "order") {
-      applyOrderStatus(confirmation.value);
-      return;
-    }
-
-    applyPaymentStatus(confirmation.value);
   }
 
   function saveNotes() {
@@ -312,6 +269,37 @@ export default function OrderStatusControls({
 
       setMessage(result.message);
       setMessageType(result.success ? "success" : "error");
+      setNoticeKey((value) => value + 1);
+      if (result.success) router.refresh();
+    });
+  }
+
+  function deleteSavedNotes() {
+    // Delete the persisted note for this order, not only the input draft.
+    if (isPending || !savedNotes.trim()) {
+      return;
+    }
+
+    if (!window.confirm("Delete the saved admin note for this order? This cannot be undone.")) {
+      return;
+    }
+
+    setMessage("");
+
+    startTransition(async () => {
+      // The existing authorized server action stores blank notes as NULL
+      // and maintains updated_at, revalidation and permission checks.
+      const result = await saveAdminNotes(orderId, "");
+
+      if (result.success) {
+        setSavedNotes("");
+        setAdminNotes("");
+        router.refresh();
+      }
+
+      setMessage(result.success ? "Private admin notes deleted." : result.message);
+      setMessageType(result.success ? "success" : "error");
+      setNoticeKey((value) => value + 1);
     });
   }
 
@@ -450,109 +438,43 @@ export default function OrderStatusControls({
             <footer>
               <span>{adminNotes.length}/3000</span>
 
-              <button
-                type="button"
-                disabled={isPending || !notesChanged}
-                onClick={saveNotes}
-              >
-                <Save aria-hidden="true" />
-                Save notes
-              </button>
+              <div className="st-admin-order-notes__actions">
+                <button
+                  type="button"
+                  className="st-admin-order-notes__delete-button"
+                  disabled={isPending || !savedNotes.trim()}
+                  onClick={deleteSavedNotes}
+                  title={savedNotes.trim() ? "Delete saved note" : "No saved note to delete"}
+                >
+                  Delete notes
+                  <Trash2 aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="st-admin-order-notes__save-button"
+                  disabled={isPending || !notesChanged}
+                  onClick={saveNotes}
+                >
+                  <Save aria-hidden="true" />
+                  Save notes
+                </button>
+              </div>
             </footer>
           </div>
         </section>
 
-        {isPending && (
-          <div className="st-admin-order-message is-loading">
-            <Loader2 aria-hidden="true" />
-            Saving changes
-          </div>
-        )}
-
-        {message && !isPending && (
-          <div
-            role="status"
-            className={`st-admin-order-message ${
-              messageType === "success" ? "is-success" : "is-error"
-            }`}
-          >
-            {messageType === "success" ? (
-              <CheckCircle2 aria-hidden="true" />
-            ) : (
-              <AlertTriangle aria-hidden="true" />
-            )}
-
-            {message}
-          </div>
-        )}
       </div>
 
-      {confirmation && typeof document !== "undefined"
-        ? createPortal(
-            <div className="st3-admin st-admin-order-confirmation-portal">
-              <div className="st-admin-order-confirmation">
-                <button
-                  type="button"
-                  aria-label="Close confirmation"
-                  onClick={() => setConfirmation(null)}
-                  className="st-admin-order-confirmation__backdrop"
-                />
-
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-labelledby="st-admin-order-confirmation-title"
-                  className="st-admin-order-confirmation__dialog"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setConfirmation(null)}
-                    aria-label="Close"
-                    className="st-admin-order-confirmation__close"
-                  >
-                    <X aria-hidden="true" />
-                  </button>
-
-                  <span className="st-admin-order-confirmation__icon">
-                    <AlertTriangle aria-hidden="true" />
-                  </span>
-
-                  <p className="st-admin-order-confirmation__eyebrow">
-                    Confirmation required
-                  </p>
-
-                  <h2 id="st-admin-order-confirmation-title">
-                    Change to {confirmation.label}?
-                  </h2>
-
-                  <p className="st-admin-order-confirmation__copy">
-                    This updates the order record and its operational status.
-                    Confirm that this change is correct.
-                  </p>
-
-                  <div className="st-admin-order-confirmation__actions">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmation(null)}
-                      className="is-secondary"
-                    >
-                      Go back
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={confirmChange}
-                      className="is-primary"
-                    >
-                      Confirm change
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      <OrderDetailsTopNotice
+        variant={messageType === "error" ? "error" : "success"}
+        title={messageType === "error" ? "Unable to update order" : "Order updated"}
+        message={isPending ? "" : message}
+        noticeKey={noticeKey}
+        onDismiss={() => {
+          setMessage("");
+          setMessageType("");
+        }}
+      />
     </>
   );
 }

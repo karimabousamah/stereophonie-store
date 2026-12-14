@@ -62,6 +62,7 @@ type Order = {
 };
 
 type OrderFilter =
+  | "all"
   | "active"
   | "pickup"
   | "delivery"
@@ -90,6 +91,7 @@ const activeStatuses: OrderStatus[] = [
 ];
 
 const validFilters = new Set<OrderFilter>([
+  "all",
   "active",
   "pickup",
   "delivery",
@@ -172,6 +174,10 @@ function formatOrderDate(dateValue: string) {
 }
 
 function orderMatchesFilter(order: Order, filter: OrderFilter) {
+  if (filter === "all") {
+    return true;
+  }
+
   if (filter === "active") {
     return isActiveOrder(order);
   }
@@ -196,6 +202,7 @@ function orderMatchesFilter(order: Order, filter: OrderFilter) {
 }
 
 function filterTitle(filter: OrderFilter) {
+  if (filter === "all") return "All orders";
   if (filter === "pickup") return "Pick up in store";
   if (filter === "delivery") return "Delivery";
   if (filter === "history") return "Past orders";
@@ -208,6 +215,10 @@ function filterTitle(filter: OrderFilter) {
 }
 
 function filterDescription(filter: OrderFilter) {
+  if (filter === "all") {
+    return "All orders, regardless of status or fulfilment method.";
+  }
+
   if (filter === "active") {
     return "All live orders that still require operational attention.";
   }
@@ -264,7 +275,7 @@ export default async function AdminOrdersPage({
     redirect("/admin/login");
   }
 
-  const { data: orders, error: ordersError } = await supabase
+  const { data: orders, error: ordersError, count: orderCount } = await supabase
     .from("orders")
     .select(
       `
@@ -293,6 +304,7 @@ export default async function AdminOrdersPage({
           line_total
         )
       `,
+      { count: "exact" },
     )
     .order("created_at", {
       ascending: false,
@@ -337,6 +349,93 @@ export default async function AdminOrdersPage({
     refunded: orderList.filter((order) => order.payment_status === "refunded")
       .length,
   };
+
+  // V90: The overview is independent of directory filters.
+  // Reuse the existing result whenever it contains every order.
+  type OverviewOrder = Pick<Order, "status" | "payment_status" | "total">;
+
+  let overviewOrders: OverviewOrder[] = orderList;
+
+  let overviewError =
+    Boolean(ordersError) ||
+    orderCount === null ||
+    (orderCount !== null && orderList.length > orderCount);
+
+  // Supabase may limit the number of returned rows.
+  // Fetch lightweight summary records only when necessary,
+  // without changing the existing directory behavior.
+  if (
+    !overviewError &&
+    orderCount !== null &&
+    orderCount > orderList.length
+  ) {
+    const rows: OverviewOrder[] = [];
+    const pageSize = 500;
+
+    while (rows.length < orderCount) {
+      const from = rows.length;
+      const to = Math.min(from + pageSize - 1, orderCount - 1);
+
+      const result = await supabase
+        .from("orders")
+        .select("status, payment_status, total")
+        .order("id", { ascending: true })
+        .range(from, to);
+
+      if (result.error || !result.data?.length) {
+        overviewError = true;
+        break;
+      }
+
+      rows.push(...(result.data as OverviewOrder[]));
+    }
+
+    if (rows.length !== orderCount) {
+      overviewError = true;
+    }
+
+    overviewOrders = rows;
+  }
+
+  const overviewRevenue = overviewOrders
+    .filter(
+      (order) =>
+        order.payment_status === "paid" &&
+        order.status !== "cancelled",
+    )
+    .reduce((sum, order) => sum + Number(order.total ?? 0), 0);
+
+  const overview = [
+    {
+      label: "Total orders",
+      value: overviewOrders.length.toLocaleString("en-US"),
+      hint: "All recorded orders",
+    },
+    {
+      label: "Active orders",
+      value: overviewOrders
+        .filter((order) => activeStatuses.includes(order.status))
+        .length.toLocaleString("en-US"),
+      hint: "Orders requiring attention",
+    },
+    {
+      label: "Completed orders",
+      value: overviewOrders
+        .filter((order) => order.status === "completed")
+        .length.toLocaleString("en-US"),
+      hint: "Successfully fulfilled orders",
+    },
+    {
+      label: "Total revenue",
+      value: Number.isFinite(overviewRevenue)
+        ? new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency: "USD",
+          }).format(overviewRevenue)
+        : "—",
+      hint: "Paid, non-cancelled orders",
+    },
+  ];
 
   const visibleOrders = orderList.filter((order) =>
     orderMatchesFilter(order, selectedFilter),
@@ -442,6 +541,21 @@ export default async function AdminOrdersPage({
       pageDescription="Review customer orders, delivery details, payment status and fulfilment progress."
     >
       <main className="st-admin-orders-v4">
+        <section
+          className="st-admin-orders-v4__stats"
+          aria-label="Order performance overview"
+        >
+          {overview.map(({ label, value, hint }) => (
+            <div className="st-admin-orders-v4__stat" key={label}>
+              <div className="st-admin-orders-v4__stat-top">
+                <span>{label}</span>
+              </div>
+              <strong>{overviewError ? "—" : value}</strong>
+              <small>{hint}</small>
+            </div>
+          ))}
+        </section>
+
         <div className="st-admin-orders-v4__page-actions">
           <Link
             href="/admin/orders/new"
@@ -480,7 +594,7 @@ export default async function AdminOrdersPage({
                   return (
                     <Link
                       key={filter.value}
-                      href={`/admin/orders?filter=${filter.value}`}
+                      href={`/admin/orders?filter=${selectedFilter === filter.value ? "all" : filter.value}`}
                       className={
                         selectedFilter ===
                         filter.value
@@ -521,7 +635,7 @@ export default async function AdminOrdersPage({
                 return (
                   <Link
                     key={filter.value}
-                    href={`/admin/orders?filter=${filter.value}`}
+                    href={`/admin/orders?filter=${selectedFilter === filter.value ? "all" : filter.value}`}
                     className={
                       selectedFilter ===
                       filter.value
@@ -592,7 +706,9 @@ export default async function AdminOrdersPage({
                 </span>
               </div>
             ) : (
-              <>
+              <div
+                className="st-admin-orders-v4__table-scroll"
+              >
                 <div
                   className="st-admin-orders-v4__columns"
                   aria-hidden="true"
@@ -703,7 +819,14 @@ export default async function AdminOrdersPage({
                           ].join(" ")}
                           className="st-admin-orders-v4__row"
                         >
+                          <Link
+                            href={`/admin/orders/${order.id}`}
+                            className="st-admin-orders-v4__row-open"
+                            aria-label={`Open order ${order.order_number}`}
+                            title={`Open order ${order.order_number}`}
+                          />
                           <div className="st-admin-orders-v4__order-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Order number</span>
                             <OrderCopyValue
                               value={order.order_number}
                               label="order number"
@@ -711,6 +834,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__customer-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Customer</span>
                             <OrderCopyValue
                               value={customerName}
                               label="customer name"
@@ -718,6 +842,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__phone-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Phone</span>
                             <OrderCopyValue
                               value={order.customer_phone}
                               label="phone number"
@@ -725,6 +850,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__fulfilment">
+                            <span className="st-admin-orders-v4__responsive-label">Fulfilment</span>
 
                             <span
                               className={`st-admin-orders-v4__fulfilment-pill ${
@@ -757,6 +883,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__gift-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Gift wrap</span>
                             {order.gift_wrapping_requested ? (
                               <span className="st-admin-orders-v4__gift-badge">
                                 <Gift
@@ -775,6 +902,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__items-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Items</span>
                             <strong>
                               {itemQuantity}
                             </strong>
@@ -787,6 +915,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__status-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Status</span>
                             <span
                               className={`st-admin-orders-v4__status ${statusDetails.tone}`}
                             >
@@ -801,6 +930,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__payment-cell">
+                            <span className="st-admin-orders-v4__responsive-label">Payment</span>
                             <span
                               className={`st-admin-orders-v4__payment is-${order.payment_status}`}
                             >
@@ -811,6 +941,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__total">
+                            <span className="st-admin-orders-v4__responsive-label">Total</span>
                             <strong>
                               $
                               {Number(
@@ -822,6 +953,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__date">
+                            <span className="st-admin-orders-v4__responsive-label">Date</span>
                             <span>
                               {formatOrderDate(
                                 order.created_at,
@@ -830,6 +962,7 @@ export default async function AdminOrdersPage({
                           </div>
 
                           <div className="st-admin-orders-v4__action-cell st-admin-products-directory__preview">
+                            <span className="st-admin-orders-v4__responsive-label">Action</span>
                             <Link
                               href={`/admin/orders/${order.id}`}
                               className="st-admin-products-directory__preview-link"
@@ -850,7 +983,7 @@ export default async function AdminOrdersPage({
                     },
                   )}
                 </div>
-              </>
+              </div>
             )}
           </section>
         </div>

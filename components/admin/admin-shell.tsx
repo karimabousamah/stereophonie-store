@@ -6,7 +6,9 @@ import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 
 import AdminNotificationsButton from "@/components/admin/admin-notifications-button";
+import AdminNewOrderAlerts from "@/components/admin/admin-new-order-alerts";
 import {
+  ArrowLeft,
   Bell,
   BellRing,
   ChevronRight,
@@ -201,6 +203,9 @@ export default function AdminShell({
 }: AdminShellProps) {
   const pathname = usePathname();
 
+
+
+
   return (
     <div className="st3-admin-shell min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
       <div className="st3-admin-shell-grid relative min-h-screen">
@@ -259,6 +264,33 @@ export default function AdminShell({
           <header className="st3-admin-toolbar st-admin-v2-page-header">
             <div className="st-admin-v2-page-header__inner">
               <div className="st-admin-v2-page-header__identity">
+                {/* ST ADMIN ORDER DETAILS V41: same back navigation as Create Order. */}
+                {pathname.startsWith("/admin/orders/") && pathname !== "/admin/orders/new" ? (
+                  <div className="st-admin-order-create-v7__header-nav">
+                    <Link href="/admin/orders" className="st-admin-order-create-v7__header-back">
+                      <ArrowLeft aria-hidden="true" />
+                      <span>Orders</span>
+                    </Link>
+                    <span className="st-admin-order-create-v7__header-divider" aria-hidden="true" />
+                    <div className="st-admin-order-create-v7__header-copy">
+                      <strong>Order details</strong>
+                      <small>Review order</small>
+                    </div>
+                  </div>
+                ) : pathname === "/admin/orders/new" ? (
+                  <div className="st-admin-order-create-v7__header-nav">
+                    <Link href="/admin/orders" className="st-admin-order-create-v7__header-back">
+                      <ArrowLeft aria-hidden="true" />
+                      <span>Orders</span>
+                    </Link>
+                    <span className="st-admin-order-create-v7__header-divider" aria-hidden="true" />
+                    <div className="st-admin-order-create-v7__header-copy">
+                      <strong>Create order</strong>
+                      <small>New order</small>
+                    </div>
+                  </div>
+                ) : (
+                  <>
                 <div className="st-admin-v2-page-header__breadcrumb">
                   <Home />
 
@@ -280,6 +312,8 @@ export default function AdminShell({
                     </p>
                   ) : null}
                 </div>
+                  </>
+                )}
               </div>
 
               <div className="st-admin-v2-page-header__actions">
@@ -287,6 +321,7 @@ export default function AdminShell({
 <span>Store operational</span>
                 </div>
 
+                <AdminNewOrderAlerts />
                 <AdminNotificationsButton />
               </div>
             </div>

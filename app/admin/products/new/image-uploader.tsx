@@ -104,7 +104,22 @@ export default function ImageManager({
       return;
     }
 
-    const prepared: DirectUploadSelectedImage[] = managedImages
+    /*
+     * ADMIN V94.1 — Serialize the chosen photograph order,
+     * never the original upload-array order.
+     *
+     * Configuration-specific positions remain independent.
+     */
+    const prepared: DirectUploadSelectedImage[] = [...managedImages]
+      .sort((first, second) => {
+        const difference =
+          Number(first.position ?? 0) -
+          Number(second.position ?? 0);
+
+        return difference !== 0
+          ? difference
+          : first.id.localeCompare(second.id);
+      })
       .map((image, index) => {
         const localImage = image as ProductImage & {
           __createFile?: File;
@@ -191,7 +206,27 @@ export default function ImageManager({
           image !== null,
       );
 
-    onImagesChange(prepared);
+    /*
+     * Deleting or rearranging photographs can leave gaps
+     * in local positions. Submit a contiguous sequence.
+     *
+     * Preserve the administrator's selected Main image.
+     * If it was deleted, promote the first remaining image.
+     */
+    const primaryIndex = prepared.findIndex(
+      (image) => image.isPrimary,
+    );
+
+    const resolvedPrimaryIndex =
+      primaryIndex >= 0 ? primaryIndex : 0;
+
+    onImagesChange(
+      prepared.map((image, index) => ({
+        ...image,
+        position: index,
+        isPrimary: index === resolvedPrimaryIndex,
+      })),
+    );
   }, [managedImages, onImagesChange]);
 
   const [pendingImageOperation, setPendingImageOperation] = useState("");
@@ -2475,6 +2510,13 @@ const difference =
 
     const existingCount = managedImages.length;
 
+    const nextProductPosition =
+      managedImages.reduce(
+        (highest, image) =>
+          Math.max(highest, Number(image.position) || 0),
+        -1,
+      ) + 1;
+
     const nextImages: ProductImage[] = files.map((file, index) => {
       const configurationIds = Array.from(
         new Set(
@@ -2492,7 +2534,7 @@ const difference =
         image_url: previewUrl,
         storage_path: null,
         alt_text: "",
-        position: existingCount + index,
+        position: nextProductPosition + index,
         is_primary: existingCount === 0 && index === 0,
         variant_name: null,
         variant_id: null,
@@ -3049,7 +3091,7 @@ const difference =
                 }}
                 className="st-admin-existing-media-v2__danger st-admin-image-destructive-v32"
               >
-                Clear all
+                CLEAR ALL
               </button>
             ) : null}
           </div>

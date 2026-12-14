@@ -1,0 +1,1940 @@
+/* ST ADMIN COUPONS V84 — standalone scoped Admin V2 redesign.
+   Directory geometry matches the approved Stock Alerts and Best Selling pages.
+   Portal popup classes are explicitly unscoped to the route root. */
+html body .st3-admin #st-admin-coupons-v2,
+html body .st3-admin #st-admin-coupons-v2 * { box-sizing: border-box; }
+html body .st3-admin #st-admin-coupons-v2 {
+  width: 100%; min-width: 0; padding: 20px 24px 32px;
+  background: transparent; color: #252a31;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__inner {
+  width: 100%; max-width: 1540px; min-width: 0; margin: 0 auto;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stats {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 12px; margin: 0 0 15px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat {
+  min-height: 109px; min-width: 0; padding: 14px 15px;
+  border: 1px solid #dfe4e9; border-radius: 10px; background: #fff;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat-top span {
+  color: #7b8590; font-size: 10px; font-weight: 640;
+}
+/* V89: Preserve the original statistics heading height
+   without decorative icons. */
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat-top {
+  min-height: 16px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat > strong {
+  display: block; margin: 12px 0 0; font-size: clamp(18px,2vw,24px);
+  font-weight: 750; letter-spacing: -.035em; line-height: 1.15;
+  font-variant-numeric: tabular-nums; color: #252a31;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat small {
+  display: block; margin-top: 7px; font-size: 9px; color: #9ba3ab;
+}
+/* Coupons / Gift Cards: same pronounced segmented selector as approved Admin V2 filters. */
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation {
+  display: inline-flex !important; align-items: center !important;
+  width: max-content; max-width: 100%; min-height: 44px !important;
+  gap: 2px !important; margin: 0 0 12px !important; padding: 3px !important;
+  border: 1px solid #d4d6d8 !important; border-radius: 8px !important;
+  background: #f6f6f7 !important; box-shadow: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button {
+  all: unset !important; box-sizing: border-box !important;
+  height: 36px !important; min-height: 36px !important;
+  display: inline-flex !important; justify-content: center !important; align-items: center !important;
+  gap: 7px !important; margin: 0 !important; padding: 0 13px !important;
+  border: 1px solid transparent !important; border-radius: 6px !important;
+  background: transparent !important; color: #6f7377 !important;
+  font-family: inherit !important; font-size: 10px !important; font-weight: 640 !important;
+  line-height: 1 !important; cursor: pointer !important;
+  box-shadow: none !important; transform: none !important;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button svg {
+  width: 14px !important; height: 14px !important; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button.is-active,
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button.is-active:hover {
+  background: #fff !important; border-color: #202223 !important; color: #202223 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button:not(.is-active):hover {
+    background: #eeeeef !important; border-color: #dedede !important; color: #303030 !important;
+  }
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__navigation button:focus-visible {
+  outline: 2px solid #252a31 !important; outline-offset: 2px !important;
+}
+/* Primary creation action sits on its own line above the directory search/filter row. */
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__page-actions {
+  display: flex; justify-content: flex-end; align-items: center;
+  gap: 9px; margin: 0 0 12px; min-height: 34px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory {
+  min-width: 0; overflow: hidden; border: 1px solid #dfe4e9;
+  border-radius: 11px; background: #fff; box-shadow: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__tools {
+  display: flex; align-items: center; gap: 9px; padding: 8px;
+  border-bottom: 1px solid #e5e8eb;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search {
+  position: relative; display: flex; align-items: center; flex: 1 1 auto; min-width: 0;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search > svg {
+  position: absolute; z-index: 1; left: 13px; width: 15px; height: 15px;
+  pointer-events: none; color: #9aa3ad;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search input {
+  display: block; flex: 1 1 auto; width: 100%; height: 41px; min-height: 41px;
+  margin: 0; padding: 0 42px 0 38px; box-sizing: border-box;
+  border: 1px solid #d9dde2 !important; border-radius: 7px !important;
+  background: #fff !important; color: #252a31 !important;
+  outline: 0 !important; box-shadow: none !important;
+  font-size: 11px; font-weight: 500;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search input::placeholder { color: #a0a6ae; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search input:focus {
+  border-color: #262a2e !important; box-shadow: 0 0 0 1px #262a2e !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search button {
+  all: unset !important; box-sizing: border-box !important;
+  position: absolute !important; right: 8px !important; top: 50% !important;
+  width: 28px !important; height: 28px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  border: 0 !important; border-radius: 5px !important; background: transparent !important;
+  color: rgba(29,29,31,.48) !important; cursor: pointer !important;
+  transform: translateY(-50%) !important; translate: none !important;
+  scale: 1 !important; box-shadow: none !important;
+  transition: color 150ms ease !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search button svg {
+  width: 14px !important; height: 14px !important; margin: 0 !important;
+  transform: none !important; animation: none !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__search button:hover {
+    color: #b42318 !important; background: transparent !important;
+    transform: translateY(-50%) !important;
+  }
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters {
+  box-sizing: border-box !important; height: 44px !important;
+  min-height: 44px !important; max-height: 44px !important;
+  display: inline-flex !important; align-items: center !important;
+  flex: 0 0 auto; gap: 2px !important; margin: 0 !important; padding: 3px !important;
+  border: 1px solid #d4d6d8 !important; border-radius: 8px !important;
+  background: #f6f6f7 !important; box-shadow: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button {
+  all: unset !important; box-sizing: border-box !important;
+  height: 36px !important; min-height: 36px !important; max-height: 36px !important;
+  display: inline-flex !important; align-items: center !important;
+  justify-content: center !important; flex: 0 0 auto !important; gap: 6px !important;
+  margin: 0 !important; padding: 0 10px !important;
+  border: 1px solid transparent !important; border-radius: 6px !important;
+  background: transparent !important; color: #6f7377 !important;
+  font-family: inherit !important; font-size: 9px !important;
+  font-weight: 600 !important; line-height: 1 !important; cursor: pointer !important;
+  box-shadow: none !important; transform: none !important; translate: none !important;
+  scale: 1 !important;
+  transition: border-color 140ms ease,background-color 140ms ease,color 140ms ease !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button > span {
+  font: inherit !important; line-height: 1 !important; margin: 0 !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button > small {
+  min-width: 18px !important; height: 18px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  padding: 0 5px !important; margin: 0 !important; border: 0 !important;
+  border-radius: 999px !important; background: #e9eaeb !important; color: #7c8084 !important;
+  font-family: inherit !important; font-size: 8px !important;
+  font-weight: 650 !important; line-height: 1 !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button.is-active,
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button.is-active:hover {
+  border-color: #202223 !important; background: #fff !important; color: #202223 !important;
+  box-shadow: none !important; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button.is-active > small {
+  background: #ececed !important; color: #5f6367 !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters > button:not(.is-active):hover {
+    border-color: #dedede !important; background: #eeeeef !important; color: #303030 !important;
+  }
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 13px 15px; border-bottom: 1px solid #e5e8eb;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory-heading { min-width: 0; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory-heading strong {
+  display: block; color: #292e34; font-size: 12px; font-weight: 710;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory-heading span {
+  display: block; margin-top: 3px; color: #969ea7; font-size: 10px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__head-actions {
+  display: flex; align-items: center; gap: 12px; flex: 0 0 auto;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__result-count {
+  display: inline-flex; align-items: baseline; gap: 4px; flex: 0 0 auto;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__result-count strong {
+  color: #303030; font-size: 13px; font-weight: 650;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__result-count span {
+  color: #818589; font-size: 8px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__columns,
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row {
+  display: grid; grid-template-columns: minmax(200px,2fr) minmax(95px,1fr) 86px minmax(136px,1fr) 100px 106px;
+  align-items: center; column-gap: 10px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__columns {
+  min-height: 35px; padding: 0 16px; border-bottom: 1px solid #e5e8eb;
+  background: #fafbfc; color: #98a1aa; font-size: 9px; font-weight: 750;
+  letter-spacing: .065em; text-transform: uppercase;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__columns > span:not(:first-child) { text-align: center; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row {
+  min-height: 82px; padding: 12px 16px; border-bottom: 1px solid #e5e8eb;
+  border-radius: 0 !important; background: #fff; transition: background-color 160ms ease;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row:last-child { border-bottom: 0; }
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row:hover { background: #f8f9fa; }
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__identity {
+  min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__code {
+  display: inline-flex; align-items: center; max-width: 100%; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; padding: 4px 7px;
+  border: 1px solid #dce1e6; border-radius: 5px;
+  background: #f7f8f9; color: #303941; font-family: ui-monospace,Menlo,Monaco,monospace;
+  font-size: 10px; font-weight: 700; letter-spacing: .02em;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__coupon-name {
+  display: block; width: 100%; max-width: 100%; overflow: hidden;
+  white-space: nowrap; text-overflow: ellipsis; color: #303943; font-size: 11px; font-weight: 650;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__identity small {
+  display: block; color: #98a1a9; font-size: 9px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; min-width: 0; text-align: center; font-size: 10px; color: #4c5660;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure.is-strong {
+  color: #252a31; font-size: 11px; font-weight: 700;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure strong {
+  font-size: 10.5px; font-weight: 660; color: #303943;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure small {
+  font-size: 9px; color: #98a1a9;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__status-cell {
+  display: flex; justify-content: center; align-items: center; min-width: 0;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill,
+.st-coupons-v2__dialog .st-coupons-v2__pill {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px;
+  border: 1px solid #dce1e6; border-radius: 6px;
+  background: #f6f7f8; color: #717b84; font-size: 9px; font-weight: 650;
+  white-space: nowrap; text-transform: capitalize;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill svg,
+.st-coupons-v2__dialog .st-coupons-v2__pill svg {
+  width: 11px; height: 11px; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill.is-active,
+.st-coupons-v2__dialog .st-coupons-v2__pill.is-active { background: #ecf8f1; color: #227749; border-color: #c8e6d4; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill.is-scheduled,
+.st-coupons-v2__dialog .st-coupons-v2__pill.is-scheduled { background: #eef4ff; color: #3d64a9; border-color: #d1dcf6; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill.is-expired,
+.st-coupons-v2__dialog .st-coupons-v2__pill.is-expired { background: #fff6ea; color: #a46a25; border-color: #f0dfc7; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__actions {
+  display: flex; justify-content: center; align-items: center; gap: 5px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__action {
+  box-sizing: border-box !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 4px !important; height: 27px !important; min-height: 27px !important;
+  margin: 0 !important; padding: 0 7px !important;
+  border: 1px solid #d8d8d8 !important; border-radius: 5px !important;
+  background: #fff !important; color: #515154 !important;
+  box-shadow: none !important; font-size: 9.5px !important;
+  font-weight: 550 !important; line-height: 1 !important; white-space: nowrap;
+  transform: none !important; translate: none !important; scale: 1 !important;
+  cursor: pointer !important; transition: border-color 120ms ease,background-color 120ms ease,color 120ms ease !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__action svg {
+  display: block; width: 10px; height: 10px; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__action.is-icon {
+  width: 27px !important; padding: 0 !important;
+}
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__action:hover {
+    border-color: #bfc5cc !important; background: #f4f5f6 !important; color: #252a31 !important;
+  }
+}
+/* One shared button geometry for directory and popup actions. */
+html body .st3-admin #st-admin-coupons-v2 button.st-coupons-v2__button,
+.st-coupons-v2__dialog button.st-coupons-v2__button {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 7px !important; min-height: 34px !important; margin: 0 !important;
+  padding: 0 12px !important; border: 1px solid #d8dde2 !important;
+  border-radius: 7px !important; background: #fff !important; color: #4d5660 !important;
+  font-size: 10px !important; font-weight: 650 !important;
+  line-height: 1.25 !important; text-decoration: none !important; cursor: pointer !important;
+  transform: none !important; translate: none !important; scale: 1 !important;
+  box-shadow: none !important; white-space: nowrap !important;
+  transition: background-color 150ms ease,border-color 150ms ease,color 150ms ease !important;
+}
+html body .st3-admin #st-admin-coupons-v2 button.st-coupons-v2__button svg,
+.st-coupons-v2__dialog button.st-coupons-v2__button svg {
+  width: 13px !important; height: 13px !important; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 button.st-coupons-v2__button.is-primary,
+.st-coupons-v2__dialog button.st-coupons-v2__button.is-primary {
+  border-color: #262a2e !important; background: #262a2e !important; color: #fff !important;
+}
+/* V85.1 — Canonical Create Order action geometry and interaction. */
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__page-actions > button.st-coupons-v2__create {
+  all: unset !important;
+  box-sizing: border-box !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+
+  flex: 0 0 auto !important;
+  gap: 7px !important;
+
+  margin: 0 !important;
+  padding: 0 12px !important;
+
+  border: 1px solid #8a8a8a !important;
+  border-radius: 7px !important;
+
+  background: #ffffff !important;
+  color: #303030 !important;
+
+  box-shadow:
+    0 1px 0 rgba(0,0,0,.02),
+    0 1px 2px rgba(0,0,0,.04) !important;
+
+  font-family: inherit !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+
+  text-decoration: none !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+
+  cursor: pointer !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__page-actions > button.st-coupons-v2__create > svg {
+  display: block !important;
+
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+
+  flex: 0 0 14px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: currentColor !important;
+  stroke: currentColor !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+
+  animation: none !important;
+  transition: none !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__page-actions > button.st-coupons-v2__create > span {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font: inherit !important;
+  color: inherit !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__page-actions > button.st-coupons-v2__create:hover {
+    border-color: #303030 !important;
+    background: #f6f6f7 !important;
+    color: #202223 !important;
+
+    transform: none !important;
+    translate: none !important;
+    scale: 1 !important;
+    rotate: 0deg !important;
+  }
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__page-actions > button.st-coupons-v2__create:active {
+  border-color: #303030 !important;
+  background: #f6f6f7 !important;
+  color: #202223 !important;
+
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__page-actions > button.st-coupons-v2__create:focus-visible {
+  outline: 1px solid #303030 !important;
+  outline-offset: 2px !important;
+}
+.st-coupons-v2__dialog button.st-coupons-v2__button.is-danger {
+  border-color: #ba392c !important; background: #ba392c !important; color: #fff !important;
+}
+.st-coupons-v2__dialog button.st-coupons-v2__button:disabled { opacity: .45 !important; cursor: not-allowed !important; }
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2 button.st-coupons-v2__button:not(.is-primary):hover,
+  .st-coupons-v2__dialog button.st-coupons-v2__button:not(.is-primary):not(.is-danger):hover {
+    border-color: #bcc5ce !important; background: #f4f6f7 !important; color: #252a31 !important;
+  }
+  html body .st3-admin #st-admin-coupons-v2 button.st-coupons-v2__button.is-primary:hover,
+  .st-coupons-v2__dialog button.st-coupons-v2__button.is-primary:hover {
+    border-color: #43494e !important; background: #43494e !important;
+  }
+  .st-coupons-v2__dialog button.st-coupons-v2__button.is-danger:hover {
+    background: #a12e25 !important; border-color: #a12e25 !important;
+  }
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 62px 20px; min-height: 260px; text-align: center;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__empty > svg {
+  width: 29px; height: 29px; color: #a6afb8; transform: none !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__empty h3 {
+  margin: 14px 0 0 !important; color: #2d343b !important; font-size: 13px !important; font-weight: 700 !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__empty p {
+  margin: 6px 0 16px !important; color: #8b949e !important; font-size: 10px !important;
+}
+/* Gift-card tab is deliberately non-interactive until the ledger is deployed. */
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__setup-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px;
+  border: 1px solid #dce1e6; border-radius: 6px;
+  background: #f6f7f8; color: #76808a; font-size: 9px; font-weight: 650;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__setup-pill svg { width: 12px; height: 12px; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 340px; padding: 45px 20px; text-align: center;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-icon {
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid #dce1e6; border-radius: 12px; background: #f8f9fa; color: #838c97;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-icon svg { width: 23px; height: 23px; transform: none !important; }
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-empty h3 {
+  margin: 15px 0 0 !important; font-size: 15px !important; color: #292e34 !important;
+  font-weight: 720 !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-empty p {
+  max-width: 480px; margin: 8px 0 0 !important;
+  font-size: 11px !important; line-height: 1.7 !important; color: #8c96a0 !important;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-capabilities {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  margin-top: 24px;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-capabilities > span {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 9px;
+  border: 1px solid #e5e8eb; border-radius: 7px;
+  background: #fff; color: #7b8590; font-size: 9px; font-weight: 550;
+}
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__gift-capabilities svg { width: 12px; height: 12px; }
+
+/* V85.1 — Customers V2 modal motion parity. */
+.st-coupons-v2__overlay,
+.st-coupons-v2__overlay * {
+  box-sizing: border-box;
+}
+
+.st-coupons-v2__overlay {
+  position: fixed;
+  z-index: 10030;
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 18px;
+
+  background: rgba(17,22,27,.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+
+  overscroll-behavior: contain;
+
+  opacity: 0;
+}
+
+.st-coupons-v2__dialog {
+  width: min(100%, 660px);
+  max-height: min(820px, calc(100dvh - 36px));
+
+  display: flex;
+  flex-direction: column;
+
+  min-height: 0;
+  overflow: hidden;
+
+  border: 1px solid #dce1e6;
+  border-radius: 13px;
+
+  background: #fff;
+  color: #252a31;
+
+  box-shadow: 0 22px 65px rgba(8,13,19,.21);
+
+  opacity: 0;
+  transform: translateY(5px) scale(.985);
+}
+
+.st-coupons-v2__overlay[data-state] {
+  animation: none !important;
+  transition: opacity 240ms ease !important;
+}
+
+.st-coupons-v2__overlay[data-state] .st-coupons-v2__dialog {
+  animation: none !important;
+
+  transition:
+    opacity 240ms ease,
+    transform 240ms cubic-bezier(.2,.72,.24,1) !important;
+
+  will-change: opacity, transform;
+}
+
+.st-coupons-v2__overlay[data-state="entering"],
+.st-coupons-v2__overlay[data-state="closing"] {
+  opacity: 0 !important;
+}
+
+.st-coupons-v2__overlay[data-state="open"] {
+  opacity: 1 !important;
+}
+
+.st-coupons-v2__overlay[data-state="entering"] .st-coupons-v2__dialog,
+.st-coupons-v2__overlay[data-state="closing"] .st-coupons-v2__dialog {
+  opacity: 0 !important;
+  transform: translateY(5px) scale(.985) !important;
+}
+
+.st-coupons-v2__overlay[data-state="open"] .st-coupons-v2__dialog {
+  opacity: 1 !important;
+  transform: translateY(0) scale(1) !important;
+}
+
+.st-coupons-v2__overlay[data-state="closing"] .st-coupons-v2__dialog {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-coupons-v2__overlay[data-state],
+  .st-coupons-v2__overlay[data-state] .st-coupons-v2__dialog {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.st-coupons-v2__dialog-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 15px;
+  padding: 18px 21px; flex: 0 0 auto;
+  border-bottom: 1px solid #e5e8eb; background: #fff;
+}
+.st-coupons-v2__dialog-header .st-coupons-v2__eyebrow {
+  display: block; margin-bottom: 5px; color: #9ba3ad;
+  font-size: 9px; font-weight: 700; letter-spacing: .10em;
+}
+.st-coupons-v2__dialog-header h2 {
+  margin: 0 !important; color: #292f35 !important; font-size: 17px !important;
+  line-height: 1.25 !important; font-weight: 730 !important; letter-spacing: -.02em;
+}
+/* V85.1 — Customers V2 close button. */
+html body .st-coupons-v2__dialog button.st-coupons-v2__dialog-close {
+  box-sizing: border-box !important;
+
+  display: grid !important;
+  place-items: center !important;
+
+  width: 33px !important;
+  height: 33px !important;
+  min-width: 33px !important;
+  min-height: 33px !important;
+  max-width: 33px !important;
+  max-height: 33px !important;
+
+  flex: 0 0 33px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: 1px solid #dbe0e5 !important;
+  border-radius: 9px !important;
+
+  background: #fff !important;
+  color: #3b444e !important;
+
+  cursor: pointer !important;
+  box-shadow: none !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease !important;
+}
+
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__dialog-close > svg {
+  display: block !important;
+
+  width: 17px !important;
+  height: 17px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: inherit !important;
+  stroke: currentColor !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+
+  transition: none !important;
+  animation: none !important;
+}
+
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__dialog-close:hover,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__dialog-close:focus-visible,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__dialog-close:active {
+  background: #f3f5f6 !important;
+  border-color: #c4ccd4 !important;
+  color: #30373e !important;
+
+  box-shadow: none !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+.st-coupons-v2__dialog-content {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: 20px 21px 22px; scrollbar-gutter: stable;
+}
+.st-coupons-v2__form { display: block; margin: 0; }
+.st-coupons-v2__form-intro {
+  margin: 0 0 20px !important; color: #87909a !important;
+  font-size: 11px !important; line-height: 1.7 !important;
+}
+.st-coupons-v2__form-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px;
+}
+.st-coupons-v2__field { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.st-coupons-v2__field.is-full { grid-column: 1 / -1; }
+.st-coupons-v2__field > span {
+  font-size: 10px; font-weight: 680; color: #5a636c; line-height: 1.3;
+}
+.st-coupons-v2__field em { color: #c75b51; font-style: normal; }
+.st-coupons-v2__dialog .st-coupons-v2__field input,
+.st-coupons-v2__dialog .st-coupons-v2__field select,
+.st-coupons-v2__dialog .st-coupons-v2__field textarea {
+  display: block; width: 100%; min-width: 0; min-height: 39px;
+  margin: 0 !important; padding: 0 12px !important;
+  border: 1px solid #d9dee3 !important; border-radius: 7px !important;
+  background: #fff !important; color: #2e343a !important;
+  outline: 0 !important; box-shadow: none !important;
+  font-family: inherit !important; font-size: 11px !important;
+  font-weight: 500 !important; line-height: 1.4 !important;
+  transition: border-color 150ms ease, box-shadow 150ms ease !important;
+}
+.st-coupons-v2__dialog .st-coupons-v2__field textarea {
+  min-height: 74px; padding: 10px 12px !important; resize: vertical;
+}
+/* Exact cross-control geometry: native Safari select/date fields match adjacent text/number inputs. */
+.st-coupons-v2__dialog .st-coupons-v2__field input:not([type="checkbox"]),
+.st-coupons-v2__dialog .st-coupons-v2__field select {
+  box-sizing: border-box !important;
+  height: 41px !important; min-height: 41px !important; max-height: 41px !important;
+  line-height: normal !important; vertical-align: middle !important;
+}
+.st-coupons-v2__dialog .st-coupons-v2__field select {
+  -webkit-appearance: none !important; appearance: none !important;
+  padding: 0 36px 0 12px !important;
+  background-color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23687582' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-position: right 12px center !important; background-repeat: no-repeat !important;
+  background-size: 16px 16px !important;
+}
+/* V85.1 — One visible date layer at a time. */
+html body .st-coupons-v2__dialog
+.st-coupons-v2__field > .st-coupons-v2__datetime-wrap {
+  box-sizing: border-box !important;
+  position: relative !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+
+  height: 41px !important;
+  min-height: 41px !important;
+  max-height: 41px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  border: 1px solid #d9dee3 !important;
+  border-radius: 7px !important;
+
+  background: #fff !important;
+  color: #2e343a !important;
+
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+
+  line-height: normal !important;
+
+  outline: none !important;
+  box-shadow: none !important;
+
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-wrap:focus-within {
+  border-color: #262a2e !important;
+  box-shadow: 0 0 0 1px #262a2e !important;
+}
+
+/* Native editor retains pointer, keyboard and form functionality. */
+html body .st-coupons-v2__dialog .st-coupons-v2__field
+.st-coupons-v2__datetime-wrap > input.is-datetime,
+html body .st-coupons-v2__dialog .st-coupons-v2__field
+.st-coupons-v2__datetime-wrap > input.is-datetime:focus {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+
+  box-sizing: border-box !important;
+
+  position: relative !important;
+  z-index: 1 !important;
+
+  display: flex !important;
+  align-items: center !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+
+  height: 39px !important;
+  min-height: 39px !important;
+  max-height: 39px !important;
+
+  flex: 1 1 auto !important;
+
+  margin: 0 !important;
+  padding: 0 12px !important;
+
+  border: 0 !important;
+  border-radius: 6px !important;
+
+  background: transparent !important;
+  color: #2e343a !important;
+
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+
+  line-height: normal !important;
+  text-align: left !important;
+  vertical-align: middle !important;
+
+  outline: none !important;
+  box-shadow: none !important;
+
+  overflow: hidden !important;
+  white-space: nowrap !important;
+
+  opacity: 0 !important;
+  cursor: pointer !important;
+
+  transition: none !important;
+}
+
+html body .st-coupons-v2__dialog .st-coupons-v2__field
+.st-coupons-v2__datetime-wrap:focus-within > input.is-datetime {
+  opacity: 1 !important;
+}
+
+/* Safari native date-and-time value. */
+html body .st-coupons-v2__dialog
+input.is-datetime::-webkit-date-and-time-value {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  min-height: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font: inherit !important;
+  line-height: normal !important;
+  text-align: left !important;
+}
+
+html body .st-coupons-v2__dialog
+input.is-datetime::-webkit-datetime-edit {
+  display: flex !important;
+  align-items: center !important;
+
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font: inherit !important;
+  line-height: normal !important;
+
+  white-space: nowrap !important;
+}
+
+html body .st-coupons-v2__dialog
+input.is-datetime::-webkit-datetime-edit-fields-wrapper {
+  display: inline-flex !important;
+  align-items: center !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body .st-coupons-v2__dialog
+input.is-datetime::-webkit-calendar-picker-indicator {
+  width: 16px !important;
+  height: 16px !important;
+
+  margin: 0 0 0 5px !important;
+  padding: 0 !important;
+
+  opacity: .65;
+  cursor: pointer;
+}
+
+/* Resting state: centered placeholder or formatted selected value. */
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-display {
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 2 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  gap: 8px !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+  padding: 0 12px !important;
+
+  background: transparent !important;
+  color: #2e343a !important;
+
+  font-family: inherit !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  font-variant-numeric: tabular-nums !important;
+
+  line-height: 1.25 !important;
+
+  pointer-events: none !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-display > .st-coupons-v2__datetime-text {
+  display: block !important;
+
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font: inherit !important;
+  color: inherit !important;
+
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-wrap[data-empty="true"]
+.st-coupons-v2__datetime-text {
+  color: #a8b0b8 !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-display > svg {
+  display: block !important;
+
+  width: 15px !important;
+  height: 15px !important;
+
+  flex: 0 0 15px !important;
+
+  margin: 0 !important;
+  color: #87919a !important;
+
+  transform: none !important;
+}
+
+/* Focused state: hide the entire decorative layer. */
+html body .st-coupons-v2__dialog
+.st-coupons-v2__datetime-wrap:focus-within
+.st-coupons-v2__datetime-display {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-coupons-v2
+  button.st-coupons-v2__create,
+  html body .st-coupons-v2__dialog
+  button.st-coupons-v2__dialog-close,
+  html body .st-coupons-v2__dialog
+  .st-coupons-v2__field > .st-coupons-v2__datetime-wrap {
+    transition: none !important;
+  }
+}
+
+.st-coupons-v2__dialog .st-coupons-v2__field input::placeholder,
+.st-coupons-v2__dialog .st-coupons-v2__field textarea::placeholder { color: #a8b0b8 !important; }
+.st-coupons-v2__dialog .st-coupons-v2__field input:focus,
+.st-coupons-v2__dialog .st-coupons-v2__field select:focus,
+.st-coupons-v2__dialog .st-coupons-v2__field textarea:focus {
+  border-color: #262a2e !important; box-shadow: 0 0 0 1px #262a2e !important;
+}
+.st-coupons-v2__dialog .st-coupons-v2__field input:disabled {
+  color: #9ca5ae !important; background: #f6f7f8 !important; cursor: not-allowed;
+}
+.st-coupons-v2__dialog .st-coupons-v2__field input.is-code {
+  font-family: ui-monospace,Menlo,Monaco,monospace !important;
+  font-weight: 700 !important; letter-spacing: .05em;
+}
+.st-coupons-v2__form-section-title,
+.st-coupons-v2__details-heading {
+  margin: 23px 0 12px !important; padding-top: 13px; border-top: 1px solid #edf0f2;
+  color: #30373e !important; font-size: 11px !important;
+  font-weight: 720 !important; letter-spacing: .01em;
+}
+.st-coupons-v2__toggles {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 19px 0 0;
+}
+.st-coupons-v2__toggle {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  min-width: 0; padding: 13px; border: 1px solid #e0e5e9;
+  border-radius: 8px; background: #fafbfc; cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-coupons-v2__toggle:hover { border-color: #bdc5cd; background: #f6f8f9; }
+}
+/* Native checkboxes remain real accessible form inputs, visually replaced by sliding switches. */
+.st-coupons-v2__dialog .st-coupons-v2__toggle input[type="checkbox"] {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  opacity: 0 !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; overflow: hidden !important;
+}
+.st-coupons-v2__switch {
+  order: 2; position: relative; display: inline-flex; align-items: center;
+  width: 38px; height: 22px; flex: 0 0 38px; margin: 0 0 0 auto;
+  padding: 2px; background: #d5dae0; border: 1px solid #c8cfd5;
+  border-radius: 999px; transition: background-color 170ms ease, border-color 170ms ease;
+}
+.st-coupons-v2__switch > span {
+  display: block; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.17);
+  transform: translateX(0); transition: transform 170ms ease;
+}
+.st-coupons-v2__toggle input:checked + .st-coupons-v2__switch {
+  background: #262a2e; border-color: #262a2e;
+}
+.st-coupons-v2__toggle input:checked + .st-coupons-v2__switch > span { transform: translateX(16px); }
+.st-coupons-v2__toggle input:focus-visible + .st-coupons-v2__switch {
+  outline: 2px solid #252a31 !important; outline-offset: 3px !important;
+}
+.st-coupons-v2__toggle-copy { order: 1; display: block; min-width: 0; flex: 1 1 auto; }
+.st-coupons-v2__toggle-copy strong { display: block; color: #323941; font-size: 10px; font-weight: 700; }
+.st-coupons-v2__toggle-copy small { display: block; margin-top: 5px; color: #87919a; font-size: 9px; line-height: 1.5; }
+.st-coupons-v2__form-footer {
+  display: flex; justify-content: flex-end; gap: 8px; margin: 22px 0 0;
+  padding: 17px 0 0; border-top: 1px solid #e5e8eb;
+}
+.st-coupons-v2__details-hero {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  padding-bottom: 16px; border-bottom: 1px solid #e5e8eb;
+}
+.st-coupons-v2__dialog .st-coupons-v2__code.is-large {
+  font-family: ui-monospace,Menlo,Monaco,monospace; font-size: 11px; font-weight: 700;
+  display: inline-block; padding: 6px 9px; background: #f7f8f9; border: 1px solid #dce1e6;
+  border-radius: 6px;
+}
+.st-coupons-v2__details-hero h3 { margin: 12px 0 0 !important; color: #252a31 !important; font-size: 16px !important; font-weight: 750 !important; }
+.st-coupons-v2__details-hero p { margin: 5px 0 0 !important; color: #89939d !important; font-size: 10px !important; line-height: 1.6 !important; }
+.st-coupons-v2__detail-metrics {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 17px;
+}
+.st-coupons-v2__detail-metrics > div { padding: 12px 13px; border: 1px solid #e1e5e9; border-radius: 8px; background: #fafbfc; }
+.st-coupons-v2__detail-metrics span { display: block; color: #8e98a1; font-size: 9px; }
+.st-coupons-v2__detail-metrics strong { display: block; margin-top: 8px; color: #2e343b; font-size: 14px; font-weight: 740; }
+.st-coupons-v2__detail-list {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 18px; margin: 0;
+}
+.st-coupons-v2__detail-list > div {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 12px 0; border-bottom: 1px solid #edf0f2;
+}
+.st-coupons-v2__detail-list dt { color: #8b959f; font-size: 10px; }
+.st-coupons-v2__detail-list dd { margin: 0; color: #30363d; font-size: 10px; font-weight: 680; text-align: right; }
+.st-coupons-v2__details-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.st-coupons-v2__details-actions form { display: flex; margin: 0; }
+.st-coupons-v2__danger-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 22px; padding-top: 15px; border-top: 1px solid #edf0f2;
+}
+.st-coupons-v2__danger-row span { font-size: 9px; line-height: 1.5; color: #8c949e; }
+/* V86: Destructive action styled from current Admin V2 reference. */
+
+.st-coupons-v2__confirmation { padding: 20px 5px 5px; text-align: center; }
+.st-coupons-v2__confirm-icon { width: 50px; height: 50px; margin: 0 auto; display: grid; place-items: center; border-radius: 50%; color: #b24336; background: #fff0ee; }
+.st-coupons-v2__confirm-icon svg { width: 22px; height: 22px; }
+.st-coupons-v2__confirmation h3 { margin: 15px 0 0 !important; font-size: 16px !important; color: #30373e !important; }
+.st-coupons-v2__confirmation p { max-width: 440px; margin: 9px auto 0 !important; font-size: 11px !important; line-height: 1.7 !important; color: #8c959e !important; }
+.st-coupons-v2__confirm-actions { display: flex; justify-content: center; gap: 8px; margin-top: 23px; }
+html body .st3-admin #st-admin-coupons-v2 button:focus-visible,
+.st-coupons-v2__dialog button:focus-visible,
+.st-coupons-v2__dialog input[type="checkbox"]:focus-visible {
+  outline: 2px solid #252a31 !important; outline-offset: 2px !important;
+}
+@media (max-width: 1170px) {
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__tools { flex-wrap: wrap; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters { max-width: 100%; overflow-x: auto; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__columns,
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row {
+    grid-template-columns: minmax(180px,1.6fr) 100px 65px minmax(120px,1fr) 86px 90px;
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-coupons-v2 { padding: 14px 12px 26px; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__stat { min-height: 95px; padding: 12px; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__tools { flex-direction: column; align-items: stretch; gap: 7px; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__filters { width: 100%; max-width: 100%; overflow-x: auto; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__directory-head { flex-wrap: wrap; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__head-actions { width: 100%; justify-content: space-between; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__columns { display: none; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__row {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 16px;
+    padding: 14px 15px;
+  }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__identity { grid-column: 1 / -1; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure { align-items: flex-start; text-align: left; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__measure::before,
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__status-cell::before,
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__actions::before {
+    content: attr(data-label); display: block; margin-bottom: 4px;
+    color: #98a1aa; font-size: 9px; font-weight: 700; text-transform: uppercase;
+  }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__status-cell,
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__actions {
+    align-items: flex-start; justify-content: flex-start; flex-direction: column;
+  }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__actions::before { flex: 0 0 100%; }
+  .st-coupons-v2__overlay { padding: 10px; }
+  .st-coupons-v2__dialog { max-height: calc(100dvh - 20px); }
+  .st-coupons-v2__dialog-content { padding: 15px; }
+  .st-coupons-v2__dialog-header { padding: 15px; }
+  .st-coupons-v2__form-grid,
+  .st-coupons-v2__toggles,
+  .st-coupons-v2__detail-list { grid-template-columns: 1fr; }
+  .st-coupons-v2__detail-metrics { gap: 6px; }
+  .st-coupons-v2__detail-metrics > div { padding: 10px 8px; }
+  .st-coupons-v2__detail-metrics strong { font-size: 11px; }
+  .st-coupons-v2__details-actions { flex-wrap: wrap; }
+  .st-coupons-v2__danger-row { align-items: flex-start; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-coupons-v2__overlay, .st-coupons-v2__dialog,
+  .st-coupons-v2__switch, .st-coupons-v2__switch > span {
+    transition: none !important; animation: none !important;
+  }
+}
+
+/* Use independent rotate so the spinner is unaffected by global Admin hover transforms. */
+.st-coupons-v2__dialog .st-coupons-v2__button .st-coupons-v2__spin {
+  animation: st-coupons-v2-spin 850ms linear infinite !important;
+  transform: none !important;
+}
+@keyframes st-coupons-v2-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .st-coupons-v2__dialog .st-coupons-v2__button .st-coupons-v2__spin { animation: none !important; }
+}
+
+
+/* ===== COUPONS V86 START ===== */
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__pill.is-disabled,
+html body .st-coupons-v2__dialog
+.st-coupons-v2__pill.is-disabled {
+  color: #ad7723 !important;
+  background: #fff8ee !important;
+  border-color: #f0d8b0 !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__pill.is-disabled svg,
+html body .st-coupons-v2__dialog
+.st-coupons-v2__pill.is-disabled svg {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+/* Header and identity share exactly the same horizontal axis. */
+html body .st3-admin #st-admin-coupons-v2 {
+  --st-coupon-identity-width: 132px;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__coupon-column-title {
+  display: block !important;
+  box-sizing: border-box !important;
+
+  width: var(--st-coupon-identity-width) !important;
+  max-width: 100% !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  text-align: center !important;
+  justify-self: start !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__identity {
+  display: flex !important;
+  flex-direction: column !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: var(--st-coupon-identity-width) !important;
+  max-width: 100% !important;
+
+  min-width: 0 !important;
+
+  gap: 5px !important;
+
+  text-align: center !important;
+  justify-self: start !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__identity > .st-coupons-v2__code {
+  display: block !important;
+
+  width: fit-content !important;
+  max-width: 100% !important;
+
+  margin: 0 !important;
+
+  text-align: center !important;
+
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__identity > .st-coupons-v2__coupon-name,
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__identity > small {
+  display: block !important;
+
+  width: 100% !important;
+  max-width: 100% !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  text-align: center !important;
+
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__identity {
+    width: 100% !important;
+  }
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__row {
+  cursor: pointer !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+
+  transition: background-color 160ms ease !important;
+}
+
+@media (hover:hover) and (pointer:fine) {
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__row:hover {
+    background: #f8f9fa !important;
+
+    transform: none !important;
+    translate: none !important;
+  }
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__row:focus-visible {
+  outline: 2px solid #303030 !important;
+  outline-offset: -3px !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__limit-field {
+  min-width: 0 !important;
+  align-self: start !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__limit-field > select {
+  cursor: pointer !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__limit-value {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  animation:
+    st-coupons-v86-limit-in
+    180ms cubic-bezier(.2,.72,.24,1) both;
+}
+
+@keyframes st-coupons-v86-limit-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st-coupons-v2__dialog
+  .st-coupons-v2__limit-value {
+    animation: none !important;
+  }
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+
+  gap: 12px !important;
+}
+
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete {
+  box-sizing: border-box !important;
+
+  font-family: inherit !important;
+  cursor: pointer !important;
+}
+
+
+
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  display: inline-flex !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+
+  border: 1px solid rgba(180, 35, 24, 0.2) !important;
+  border-radius: 10px !important;
+
+  background: rgba(255, 255, 255, 0.76) !important;
+  color: #b42318 !important;
+
+  box-shadow: none !important;
+
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.13em !important;
+  text-transform: uppercase !important;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease !important;
+}
+
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover {
+    transform: translateY(-1px) !important;
+    border-color: rgba(180, 35, 24, 0.34) !important;
+    background: #fff7f7 !important;
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.055) !important;
+  }
+}
+
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  display: flex !important;
+
+  width: 100% !important;
+  max-width: none !important;
+
+  min-height: 44px !important;
+  padding: 0 16px !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+
+  border: 1px solid rgba(180, 35, 24, 0.24) !important;
+  border-radius: 12px !important;
+
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #b42318 !important;
+
+  box-shadow: none !important;
+
+  opacity: 1 !important;
+
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase !important;
+
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease !important;
+}
+
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg {
+  width: 13px !important;
+  height: 13px !important;
+
+  flex: 0 0 auto !important;
+
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover {
+    border-color: rgba(180, 35, 24, 0.46) !important;
+
+    background: #fff6f5 !important;
+    color: #9f1f17 !important;
+
+    opacity: 1 !important;
+
+    transform: translateY(-1px) !important;
+
+    box-shadow:
+      0 0 0 3px rgba(180, 35, 24, 0.045),
+      0 5px 14px rgba(127, 29, 29, 0.055) !important;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover svg {
+    color: #9f1f17 !important;
+    stroke: #9f1f17 !important;
+  }
+}
+
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:active {
+  border-color: rgba(180, 35, 24, 0.5) !important;
+
+  background: #ffefed !important;
+  color: #8f1c15 !important;
+
+  opacity: 1 !important;
+
+  transform: translateY(0) !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 38px !important;
+  border: 1px solid #e5d4d4 !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: #a06060 !important;
+  font-size: 11px !important;
+  font-weight: 680 !important;
+  box-shadow: none !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover {
+  border-color: #c9a0a0 !important;
+  background: #fff7f7 !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg { width: 14px; height: 14px; }
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover,
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:focus-visible,
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:active {
+  transform: none !important;
+  translate: none !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg,
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover svg {
+  flex: 0 0 auto !important;
+  transform: none !important;
+  translate: none !important;
+  animation: none !important;
+  transition: color 150ms ease, stroke 150ms ease !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg {
+  order: 2 !important;
+  margin: 0 !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete {
+  border: 1px solid rgba(180, 35, 24, .48) !important;
+  background: #fff !important;
+  color: #b42318 !important;
+  box-shadow: none !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover:not(:disabled) {
+    border-color: #ce5148 !important;
+    background: #fff2f1 !important;
+    color: #a11e16 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:active:not(:disabled) {
+  background: #ffe8e6 !important;
+  color: #991b13 !important;
+  transform: none !important;
+  translate: none !important;
+}
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete svg,
+html body .st-coupons-v2__dialog button.st-coupons-v2__delete:hover svg {
+  color: currentColor !important;
+  stroke: currentColor !important;
+  transform: none !important;
+}
+
+/* Retain the stationary Admin V2 interaction policy. */
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete:hover,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete:active,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete > svg {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete:disabled,
+html body .st-coupons-v2__dialog
+button.st-coupons-v2__delete:disabled:hover {
+  background: #f6f7f8 !important;
+  border-color: #e0e3e6 !important;
+  color: #a5a9af !important;
+
+  opacity: .65 !important;
+  cursor: not-allowed !important;
+
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st-coupons-v2__dialog
+  button.st-coupons-v2__delete {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ===== COUPONS V86 END ===== */
+
+
+
+/* ===== COUPONS V86.1 START ===== */
+
+/*
+ * 1. Coupon identity alignment.
+ * Preserve the existing 132px identity geometry.
+ * Move the entire identity group and its heading
+ * exactly 14px toward the left.
+ */
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__coupon-column-title,
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__identity {
+  position: relative !important;
+  left: -14px !important;
+
+  text-align: center !important;
+
+  transform: none !important;
+  translate: none !important;
+}
+
+/*
+ * 2. Shared horizontal action toolbar.
+ *
+ * Keep the Create coupon button near its approved
+ * vertical position and lower the navigation selector
+ * to the same vertical center.
+ */
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__toolbar {
+  box-sizing: border-box !important;
+
+  display: flex !important;
+  flex-direction: row !important;
+
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+
+  gap: 12px !important;
+
+  margin: 0 0 7px !important;
+  padding: 51px 0 0 !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__toolbar > .st-coupons-v2__navigation {
+  flex: 0 0 auto !important;
+
+  align-self: center !important;
+
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__toolbar > .st-coupons-v2__page-actions {
+  display: flex !important;
+
+  align-items: center !important;
+  justify-content: flex-end !important;
+  align-self: center !important;
+
+  flex: 0 0 auto !important;
+
+  min-height: 34px !important;
+
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+
+/*
+ * 3. Compact destructive action.
+ *
+ * Preserve the V86 canonical destructive colors,
+ * typography, border, hover and pressed states.
+ *
+ * Replace only its full-width geometry.
+ */
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row {
+  display: flex !important;
+  flex-direction: row !important;
+
+  align-items: center !important;
+  justify-content: space-between !important;
+
+  gap: 12px !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row > span {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+
+  margin: 0 !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row > form.st-coupons-v2__delete-form > button.st-coupons-v2__delete {
+  box-sizing: border-box !important;
+
+  display: inline-flex !important;
+
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 0 auto !important;
+  align-self: center !important;
+
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+
+  margin: 0 0 0 auto !important;
+  padding: 0 8px !important;
+
+  gap: 6px !important;
+
+  border-radius: 6px !important;
+
+  font-size: 9px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row > form.st-coupons-v2__delete-form > button.st-coupons-v2__delete > svg {
+  display: block !important;
+
+  width: 12px !important;
+  height: 12px !important;
+
+  min-width: 12px !important;
+  min-height: 12px !important;
+  max-width: 12px !important;
+  max-height: 12px !important;
+
+  flex: 0 0 12px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+/*
+ * 4. Responsive safety.
+ * Retain centered mobile identities and avoid
+ * squeezing or overflowing the action toolbar.
+ */
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__identity {
+    left: 0 !important;
+  }
+
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__toolbar {
+    flex-wrap: wrap !important;
+
+    gap: 8px !important;
+
+    margin: 0 0 12px !important;
+    padding: 0 !important;
+  }
+
+  html body .st-coupons-v2__dialog
+  .st-coupons-v2__danger-row {
+    flex-wrap: wrap !important;
+  }
+}
+
+/* ===== COUPONS V86.1 END ===== */
+
+
+/* ===== COUPONS V86.2 START ===== */
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row > form.st-coupons-v2__delete-form > button.st-coupons-v2__delete {
+  letter-spacing: 0.02em !important;
+}
+
+/* ===== COUPONS V86.2 END ===== */
+
+
+/* ===== COUPONS V88.1 NATIVE DELETE START ===== */
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__danger-row > form.st-coupons-v2__delete-form {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+
+  flex: 0 0 auto !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__delete-form > button.st-coupons-v2__delete {
+  margin: 0 !important;
+}
+
+html body .st-coupons-v2__dialog
+.st-coupons-v2__delete-form
+button.st-coupons-v2__delete > svg.st-coupons-v2__spin {
+  animation: st-coupons-v2-spin 850ms linear infinite !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st-coupons-v2__dialog
+  .st-coupons-v2__delete-form
+  button.st-coupons-v2__delete > svg.st-coupons-v2__spin {
+    animation: none !important;
+  }
+}
+
+/* ===== COUPONS V88.1 NATIVE DELETE END ===== */
+
+
+/* ===== ADMIN V90 ORDERS AND STATUS BADGES START ===== */
+
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill,
+html body .st-coupons-v2__dialog .st-coupons-v2__pill {
+  min-height: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  padding: 0
+    7px !important;
+  border-radius: 999px !important;
+  font-size: 7.5px !important;
+  font-weight: 650 !important;
+  white-space: nowrap !important;
+  text-transform: capitalize !important;
+  box-sizing: border-box !important;
+  width: fit-content !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  font-family: inherit !important;
+  letter-spacing: normal !important;
+  line-height: 1 !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill > svg,
+html body .st-coupons-v2__dialog .st-coupons-v2__pill > svg {
+  display: block !important;
+  width: 9px !important;
+  height: 9px !important;
+  min-width: 9px !important;
+  min-height: 9px !important;
+  max-width: 9px !important;
+  max-height: 9px !important;
+  flex: 0 0 9px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: inherit !important;
+  stroke: currentColor !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill > span,
+html body .st-coupons-v2__dialog .st-coupons-v2__pill > span {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  font-style: inherit !important;
+  letter-spacing: inherit !important;
+  line-height: inherit !important;
+  text-transform: inherit !important;
+  color: inherit !important;
+}
+
+/* ===== ADMIN V90 ORDERS AND STATUS BADGES END ===== */
+
+
+/* ===== ADMIN V90.1 TEXT ONLY BADGES START ===== */
+
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill > svg,
+html body .st-coupons-v2__dialog .st-coupons-v2__pill > svg {
+  display: none !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2 .st-coupons-v2__pill,
+html body .st-coupons-v2__dialog .st-coupons-v2__pill {
+  gap: 0 !important;
+  justify-content: center !important;
+}
+
+/* ===== ADMIN V90.1 TEXT ONLY BADGES END ===== */
+
+
+/* ===== ADMIN V91 INTERACTION REFINEMENTS START ===== */
+
+/* Preserve the existing compact 27px pencil-only action.
+   Change only its accent to match the inner Edit coupon button. */
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__actions
+> button.st-coupons-v2__action.is-icon[aria-label^="Edit "] {
+  background-color: #262a2e !important;
+  border-color: #262a2e !important;
+  color: #ffffff !important;
+}
+
+html body .st3-admin #st-admin-coupons-v2
+.st-coupons-v2__actions
+> button.st-coupons-v2__action.is-icon[aria-label^="Edit "]
+> svg {
+  color: #ffffff !important;
+  stroke: currentColor !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  html body .st3-admin #st-admin-coupons-v2
+  .st-coupons-v2__actions
+  > button.st-coupons-v2__action.is-icon[aria-label^="Edit "]:hover {
+    background-color: #43494e !important;
+    border-color: #43494e !important;
+    color: #ffffff !important;
+  }
+}
+
+/* ===== ADMIN V91 INTERACTION REFINEMENTS END ===== */

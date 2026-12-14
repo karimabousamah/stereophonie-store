@@ -433,7 +433,7 @@ export default function DashboardLivePerformance({ orders }: Props) {
     : 0;
 
   function handleChartPointerMove(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "touch" || chart.points.length === 0) {
+    if (chart.points.length === 0) {
       return;
     }
 
@@ -567,8 +567,15 @@ export default function DashboardLivePerformance({ orders }: Props) {
 
             <div
               className="st-dash-chart__canvas"
+              style={{ touchAction: "none" }}
+              onPointerDown={handleChartPointerMove}
               onPointerMove={handleChartPointerMove}
-              onPointerLeave={() => setHoveredIndex(null)}
+              onPointerLeave={(event) => {
+                if (event.pointerType !== "touch") {
+                  setHoveredIndex(null);
+                }
+              }}
+              onPointerCancel={() => setHoveredIndex(null)}
             >
               <div className="st-dash-chart__grid" />
 

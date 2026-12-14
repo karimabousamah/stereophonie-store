@@ -642,6 +642,95 @@ async function applyDeliveryAddress(
   };
 }
 
+export type AdminCouponPreviewResult =
+  | {
+      success: true;
+      code: string;
+      discountType: "percentage" | "fixed";
+      discountValue: number;
+      discountAmount: number;
+      subtotalAfterDiscount: number;
+      message: string;
+    }
+  | {
+      success: false;
+      message: string;
+    };
+
+/** Check coupon eligibility for the selected customer without placing an order. */
+export async function previewAdminOrderCoupon(input: {
+  code: string;
+  subtotal: number;
+  customerEmail: string;
+}): Promise<AdminCouponPreviewResult> {
+  try {
+    const authorization = await getAuthorizedAdministrator();
+    if (!authorization) {
+      return { success: false, message: "Your administrator session has expired." };
+    }
+
+    const code = clean(input.code).toUpperCase();
+    const email = clean(input.customerEmail).toLowerCase();
+    const subtotal = Number(input.subtotal);
+    if (!code || code.length > 100) {
+      return { success: false, message: "Enter a valid coupon code." };
+    }
+    if (!validEmail(email)) {
+      return { success: false, message: "Select a customer with a valid email address first." };
+    }
+    if (!Number.isFinite(subtotal) || subtotal <= 0) {
+      return { success: false, message: "Add at least one product before applying a coupon." };
+    }
+
+    // Server-side service client: coupon rules use the intended customer email,
+    // not the identity of the signed-in administrator.
+    const { data, error } = await authorization.admin.rpc("preview_coupon", {
+      coupon_code_input: code,
+      cart_subtotal: subtotal,
+      customer_email_input: email,
+    });
+    if (error) {
+      console.error("Admin coupon preview failed:", error.message);
+      return { success: false, message: "Unable to verify this coupon. Please try again." };
+    }
+
+    const result = data as Record<string, unknown> | null;
+    if (!result || result.success !== true) {
+      return {
+        success: false,
+        message: typeof result?.message === "string"
+          ? result.message
+          : "This coupon cannot be applied to the current order.",
+      };
+    }
+
+    const discountAmount = Number(result.discount_amount);
+    const discountValue = Number(result.discount_value);
+    const afterDiscount = Number(result.subtotal_after_discount);
+    const discountType = result.discount_type;
+    if (
+      !Number.isFinite(discountAmount) || discountAmount < 0 ||
+      !Number.isFinite(discountValue) || !Number.isFinite(afterDiscount) ||
+      (discountType !== "fixed" && discountType !== "percentage")
+    ) {
+      return { success: false, message: "The coupon returned an invalid discount calculation." };
+    }
+
+    return {
+      success: true,
+      code: typeof result.code === "string" ? result.code : code,
+      discountType,
+      discountValue,
+      discountAmount,
+      subtotalAfterDiscount: afterDiscount,
+      message: "Coupon applied successfully.",
+    };
+  } catch (error) {
+    console.error("Admin coupon preview exception:", error);
+    return { success: false, message: "Could not verify the coupon right now." };
+  }
+}
+
 export async function createAdminOrder(
   input: AdminCreateOrderInput,
 ): Promise<AdminCreateOrderResult> {
@@ -851,8 +940,19 @@ export async function createAdminOrder(
         p_creating_admin_user_id:
           userId,
 
+        // ST CREATE ORDER V21 RELIABILITY: legacy place_order() expects
+        // nonempty delivery strings. A pickup has no delivery address.
+        // Supply an explicit pickup-only non-address marker to the RPC;
+        // keep the actual customer object untouched for emails/reviews.
         p_customer_data:
-          customer,
+          input.fulfillmentMethod === "pickup"
+            ? {
+                ...customer,
+                city: "Store pickup",
+                area: "Store pickup",
+                address: "Store pickup",
+              }
+            : customer,
 
         p_cart_items:
           items,

@@ -273,14 +273,6 @@ function validateVariants(
       );
     }
 
-    const lowStockThreshold = Number(variant.low_stock_threshold);
-
-    if (!Number.isFinite(lowStockThreshold) || lowStockThreshold < 0) {
-      redirectWithError(
-        productId,
-        `Enter a valid low-stock warning for ${configurationName}.`,
-      );
-    }
   }
 }
 
@@ -940,7 +932,7 @@ export async function updateProduct(formData: FormData) {
 
         stock_quantity: unavailable ? 0 : Number(variant.stock_quantity),
 
-        low_stock_threshold: Number(variant.low_stock_threshold),
+        low_stock_threshold: 1,
 
         availability_status: availabilityStatus,
       };

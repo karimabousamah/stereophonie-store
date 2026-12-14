@@ -1,0 +1,407 @@
+/* ST ADMIN V56 — NEW CUSTOMER ORDER ALERTS (scoped, isolated). */
+.st-new-order-v56__toolbar-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.st-new-order-v56__test,.st-new-order-v56__sound {
+  min-height:33px; display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:0 11px; border-radius:7px; border:1px solid #d9dfe5;
+  background:white; color:#414955; font-size:11px; font-weight:650;
+  white-space:nowrap; cursor:pointer; box-shadow:none; transform:none;
+  transition:background 150ms ease,border-color 150ms ease,color 150ms ease;
+}
+.st-new-order-v56__test:hover,.st-new-order-v56__sound:hover { border-color:#aeb7c1; background:#f1f3f5; color:#20262c; transform:none; }
+.st-new-order-v56__sound[aria-pressed="true"] { color:#287149; border-color:#b7dfc6; background:#f1faf5; }
+.st-new-order-v56__sound svg,.st-new-order-v56__test svg { transform:none !important; }
+.st-new-order-v56__test:disabled { opacity:.6; cursor:wait; }
+.st-new-order-v56__error { color:#a22b25; font-size:11px; }
+.st-new-order-v56__overlay { position:fixed; inset:0; z-index:2147481000; display:flex; align-items:center; justify-content:center; padding:20px; overscroll-behavior:contain; isolation:isolate; }
+.st-new-order-v56__scrim { position:absolute; inset:0; background:rgba(24,29,35,.46); -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px); }
+.st-new-order-v56__dialog {
+  position:relative; width:min(100%,574px); max-height:min(90dvh,850px);
+  overflow-y:auto; overscroll-behavior:contain; background:#fff; color:#232a31;
+  border:1px solid #e4e7ea; border-radius:18px;
+  box-shadow:0 26px 95px rgba(8,15,24,.26),0 3px 12px rgba(8,15,24,.09);
+  animation:st-new-order-v56__enter 220ms cubic-bezier(.17,.7,.24,1) both;
+}
+@keyframes st-new-order-v56__enter { from { opacity:0; transform:translateY(12px) scale(.982); } to { opacity:1; transform:translateY(0) scale(1); } }
+.st-new-order-v56__header {
+  display:flex; align-items:center; gap:12px; padding:18px 22px;
+  border-bottom:1px solid #e8ebee; background:#fff;
+}
+.st-new-order-v56__brand-icon { width:42px; height:42px; flex-shrink:0; display:grid; place-items:center; border:1px solid #c4e8d1; border-radius:11px; color:#28794c; background:#f0faf4; }
+.st-new-order-v56__header-copy { display:grid; gap:3px; flex:1; min-width:0; }
+.st-new-order-v56__header-copy > span { font-size:9px; letter-spacing:.12em; font-weight:760; color:#88909b; }
+.st-new-order-v56__header-copy > strong { font-size:14px; font-weight:730; color:#262c34; }
+.st-new-order-v56__demo-tag,.st-new-order-v56__live-tag { padding:6px 9px; font-size:9px; letter-spacing:.09em; font-weight:780; border-radius:7px; border:1px solid; white-space:nowrap; }
+.st-new-order-v56__demo-tag { color:#8a620c; border-color:#e7d1a1; background:#fff9eb; }
+.st-new-order-v56__live-tag { color:#28774d; border-color:#b9dfc8; background:#f0faf4; }
+.st-new-order-v56__content { padding:23px 22px 22px; }
+.st-new-order-v56__content h2 { font-size:23px; font-weight:770; letter-spacing:-.045em; line-height:1.2; margin:0; color:#1f252b; }
+.st-new-order-v56__content > p { margin:8px 0 18px; color:#7c858f; font-size:12px; line-height:1.6; }
+.st-new-order-v56__record { border:1px solid #e2e6eb; border-radius:12px; overflow:hidden; background:#fff; }
+.st-new-order-v56__record-top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px; }
+.st-new-order-v56__record-top > div,.st-new-order-v56__person-row > div { min-width:0; display:grid; gap:5px; }
+.st-new-order-v56__eyebrow { color:#8d97a2; font-size:9px; font-weight:760; letter-spacing:.1em; }
+.st-new-order-v56__order-number { font-size:14px; color:#26303a; font-weight:770; overflow-wrap:anywhere; letter-spacing:-.02em; }
+.st-new-order-v56__method { flex-shrink:0; display:inline-flex; gap:6px; align-items:center; border:1px solid; border-radius:7px; padding:7px 9px; font-size:10px; font-weight:730; white-space:nowrap; }
+.st-new-order-v56__method.is-pickup { color:#9b680e; background:#fff8ec; border-color:#e8c37c; }
+.st-new-order-v56__method.is-delivery { color:#3b566d; background:#f2f7fa; border-color:#c4d5e3; }
+.st-new-order-v56__person-row { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #e6e9ed; }
+.st-new-order-v56__person-row > div { padding:13px 16px; }
+.st-new-order-v56__person-row > div+div { border-left:1px solid #e6e9ed; }
+.st-new-order-v56__person-row strong { font-size:12px; font-weight:700; color:#35404b; overflow-wrap:anywhere; }
+.st-new-order-v56__product-row { display:flex; gap:13px; padding:16px; align-items:center; border-top:1px solid #e6e9ed; background:#fcfcfd; }
+.st-new-order-v56__image { width:80px; height:80px; flex:0 0 80px; border-radius:10px; display:grid; place-items:center; border:1px solid #e4e8ec; background:white; overflow:hidden; }
+.st-new-order-v56__image img { width:100%; height:100%; object-fit:contain; display:block; padding:5px; }
+.st-new-order-v56__product-info { display:grid; gap:5px; min-width:0; }
+.st-new-order-v56__product-info > strong { color:#262d35; font-size:13px; font-weight:730; line-height:1.36; }
+.st-new-order-v56__product-info > span:not(.st-new-order-v56__eyebrow) { color:#87919b; font-size:11px; line-height:1.4; }
+.st-new-order-v56__product-info > small { display:flex; gap:4px; align-items:center; color:#8051b6; font-size:10px; font-weight:650; }
+.st-new-order-v56__total-row { border-top:1px solid #e6e9ed; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:15px 16px; }
+.st-new-order-v56__total-row > div { display:grid; gap:5px; }
+.st-new-order-v56__total-row > div span { color:#535d68; font-size:12px; font-weight:700; }
+.st-new-order-v56__total-row > div small { color:#9aa1a9; font-size:10px; line-height:1.3; }
+.st-new-order-v56__total-row > strong { font-size:23px; letter-spacing:-.03em; font-weight:790; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.st-new-order-v56__demo-notice { display:flex; align-items:flex-start; gap:8px; margin-top:12px; padding:10px 12px; border:1px solid #eee0b7; color:#8a6d2f; background:#fffaf0; border-radius:8px; line-height:1.5; font-size:10px; }
+.st-new-order-v56__demo-notice svg { flex:0 0 15px; }
+.st-new-order-v56__footer { margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.st-new-order-v56__read,.st-new-order-v56__view {
+  min-height:43px; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  border-radius:8px; border:1px solid; font-size:12px; font-weight:730;
+  cursor:pointer; transform:none !important; transition:background 155ms ease,border-color 155ms ease,color 155ms ease;
+}
+.st-new-order-v56__read { background:#fff; border-color:#d9dfe5; color:#36414b; }
+.st-new-order-v56__read:hover { background:#f1f3f5; border-color:#aeb7c1; }
+.st-new-order-v56__view { background:#242a31; border-color:#242a31; color:#fff; }
+.st-new-order-v56__view:hover { background:#3c444e; border-color:#3c444e; }
+.st-new-order-v56__read svg,.st-new-order-v56__view svg { transform:none !important; }
+.st-new-order-v56__read:focus-visible,.st-new-order-v56__view:focus-visible,
+.st-new-order-v56__test:focus-visible,.st-new-order-v56__sound:focus-visible { outline:2px solid #242a31; outline-offset:3px; }
+@media(max-width:580px) {
+  .st-new-order-v56__toolbar-actions { gap:5px; }
+  .st-new-order-v56__test,.st-new-order-v56__sound { font-size:10px; padding:0 8px; }
+  .st-new-order-v56__overlay { padding:12px; align-items:center; }
+  .st-new-order-v56__dialog { max-height:92dvh; border-radius:14px; }
+  .st-new-order-v56__header { padding:13px 15px; }
+  .st-new-order-v56__content { padding:18px 15px; }
+  .st-new-order-v56__content h2 { font-size:20px; }
+  .st-new-order-v56__record-top { align-items:flex-start; }
+  .st-new-order-v56__order-number { font-size:12px; }
+  .st-new-order-v56__method { padding:6px; }
+  .st-new-order-v56__product-row { padding:12px; }
+  .st-new-order-v56__image { width:66px; height:66px; flex-basis:66px; }
+  .st-new-order-v56__total-row > strong { font-size:20px; }
+  .st-new-order-v56__footer { gap:7px; }
+}
+@media(prefers-reduced-motion:reduce) { .st-new-order-v56__dialog { animation:none; } .st-new-order-v56__read,.st-new-order-v56__view,.st-new-order-v56__sound,.st-new-order-v56__test { transition:none; } }
+/* END ST ADMIN V56 — NEW CUSTOMER ORDER ALERTS. */
+
+/* ============================================================
+   ST ADMIN V58 ALL PRODUCTS + SHORT ALERT CADENCE
+   Every line item appears in a compact independently scrollable
+   section, keeping the order-total and action buttons accessible.
+   ============================================================ */
+.st-new-order-v56__products-section { border-top:1px solid #e6e9ed; }
+.st-new-order-v56__products-heading {
+  display:flex; justify-content:space-between; align-items:center; gap:10px;
+  padding:12px 16px 11px; background:#fff;
+}
+.st-new-order-v56__products-heading > span:last-child {
+  font-size:10px; font-weight:680; color:#78838f; white-space:nowrap;
+}
+.st-new-order-v56__products-scroll {
+  width:calc(100% + 1px); margin-right:-1px;
+  max-height:100px; overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+  scroll-snap-type:y mandatory;
+  scrollbar-width:thin; scrollbar-color:rgba(90,99,110,.48) transparent;
+}
+.st-new-order-v56__products-scroll::-webkit-scrollbar { width:7px; }
+.st-new-order-v56__products-scroll::-webkit-scrollbar-track { background:transparent; }
+.st-new-order-v56__products-scroll::-webkit-scrollbar-thumb {
+  border-radius:999px; background:rgba(90,99,110,.48);
+}
+.st-new-order-v56__products-scroll:focus-visible {
+  outline:2px solid #242a31; outline-offset:-2px;
+}
+.st-new-order-v56__products-scroll .st-new-order-v56__product-row {
+  margin:0; border-top:1px solid #e6e9ed; min-width:0; padding:12px 16px;
+  box-sizing:border-box; height:100px; scroll-snap-align:start; scroll-snap-stop:always;
+}
+.st-new-order-v56__products-scroll .st-new-order-v56__product-info {
+  flex:1; min-width:0;
+}
+.st-new-order-v56__products-scroll .st-new-order-v56__product-info > strong {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  line-clamp:2; overflow:hidden;
+}
+.st-new-order-v56__products-scroll .st-new-order-v56__product-info > span {
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.st-new-order-v56__products-scroll .st-new-order-v56__image {
+  width:72px; height:72px; flex:0 0 72px;
+}
+.st-new-order-v56__products-empty { padding:18px 16px; font-size:12px; color:#6a7380; }
+.st-new-order-v56__gift-row {
+  display:flex; align-items:center; gap:7px; padding:10px 16px;
+  border-top:1px solid #e6e9ed; background:#fcf9ff;
+  color:#8051b6; font-size:11px; font-weight:650;
+}
+@media(max-width:580px) {
+  .st-new-order-v56__products-heading { padding:10px 12px; }
+  .st-new-order-v56__products-scroll { max-height:86px; }
+  .st-new-order-v56__products-scroll .st-new-order-v56__product-row {
+    height:86px; padding:11px 12px; gap:10px;
+  }
+  .st-new-order-v56__products-scroll .st-new-order-v56__image {
+    width:58px; height:58px; flex-basis:58px;
+  }
+  .st-new-order-v56__gift-row { padding:10px 12px; }
+}
+/* ST ADMIN V59 SINGLE-PRODUCT SCROLL AND THREE-ITEM PREVIEW — viewport CSS, localhost-only data composition. */
+/* END ST ADMIN V58 ALL PRODUCTS + SHORT ALERT CADENCE */
+
+/* ST ADMIN V60 SCROLLER RIGHT EDGE SCROLL HINT LOCAL DELIVERY PREVIEW */
+.st-new-order-v60__heading-right {
+  display:inline-flex; align-items:center; justify-content:flex-end;
+  column-gap:9px; row-gap:3px; flex-wrap:wrap; min-width:0;
+}
+.st-new-order-v60__scroll-hint {
+  display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+  color:#4d5967; font-size:10px; font-weight:700; letter-spacing:0;
+}
+.st-new-order-v60__scroll-hint-arrow {
+  font-size:14px; line-height:1; font-weight:700; color:#64717e;
+}
+@media (max-width:390px) {
+  .st-new-order-v60__heading-right { column-gap:5px; }
+  .st-new-order-v60__scroll-hint { font-size:9px; }
+}
+/* END ST ADMIN V60 SCROLLER RIGHT EDGE SCROLL HINT LOCAL DELIVERY PREVIEW */
+
+/* ST ADMIN V61 DELIVERY BLUE AND COMPACT SCROLL CUE
+   Delivery only; current single-product scroll height and right edge unchanged. */
+.st-new-order-v56__method.is-delivery {
+  border-color:#8eb9ef !important;
+  background:#eaf3ff !important;
+  color:#145ca8 !important;
+}
+.st-new-order-v56__method.is-delivery svg {
+  color:#145ca8 !important;
+  stroke:currentColor !important;
+}
+/* Quiet, compact noninteractive indication, not a fake action button. */
+.st-new-order-v60__heading-right {
+  flex-wrap:nowrap;
+  gap:8px;
+}
+.st-new-order-v60__scroll-hint {
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#929ba5;
+  font-size:10px;
+  line-height:1.3;
+  font-weight:550;
+  white-space:nowrap;
+  letter-spacing:0;
+}
+.st-new-order-v60__scroll-hint-arrow {
+  display:inline;
+  width:auto;
+  height:auto;
+  border:0;
+  background:transparent;
+  color:#929ba5;
+  font-size:11px;
+  font-weight:550;
+  line-height:1;
+}
+@media (max-width:420px) {
+  .st-new-order-v60__heading-right { gap:5px; }
+  .st-new-order-v60__scroll-hint { font-size:9px; gap:2px; padding:0; }
+  .st-new-order-v60__scroll-hint-arrow { font-size:10px; }
+}
+/* END ST ADMIN V61 DELIVERY BLUE AND COMPACT SCROLL CUE */
+
+/* ST ADMIN V62 RELIABLE ALERTS AND NEUTRAL SELECTION
+   Only while Admin V2 shell exists: no mustard text selection. */
+body:has(.st3-admin-shell) {
+  -webkit-user-select:none !important;
+  user-select:none !important;
+}
+body:has(.st3-admin-shell) :is(input,textarea,[contenteditable="true"],[role="textbox"]),
+body:has(.st3-admin-shell) :is([contenteditable="true"],[role="textbox"]) * {
+  -webkit-user-select:text !important;
+  user-select:text !important;
+}
+body:has(.st3-admin-shell) ::selection {
+  color:#252b32 !important;
+  background:#cbd2da !important;
+}
+body:has(.st3-admin-shell) :is(input,textarea,[contenteditable="true"],[role="textbox"])::selection,
+body:has(.st3-admin-shell) :is([contenteditable="true"],[role="textbox"]) *::selection {
+  color:#252b32 !important;
+  background:#cbd2da !important;
+}
+.st-new-order-v62__offline {
+  color:#a46719;
+  font-size:10px;
+  font-weight:600;
+  line-height:1.3;
+}
+.st-new-order-v62__enable-audio {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:11px;
+  padding:5px 2px;
+  background:transparent;
+  color:#536271;
+  border:0;
+  cursor:pointer;
+  font-size:10px;
+  font-weight:600;
+  transform:none !important;
+  transition:color 150ms ease;
+}
+.st-new-order-v62__enable-audio:hover { color:#222b34; }
+.st-new-order-v62__enable-audio:focus-visible {
+  outline:2px solid #252b32;
+  outline-offset:2px;
+  border-radius:3px;
+}
+.st-new-order-v62__enable-audio svg,
+.st-new-order-v62__enable-audio:hover svg { transform:none !important; }
+/* END ST ADMIN V62 RELIABLE ALERTS AND NEUTRAL SELECTION */
+
+/* ST ADMIN V63 REFINED ORDER ALERT MOTION AND CENTERING
+   Compact scroll cue, slightly more audible chime (TS), and equal animated
+   entry/exit. All styles are scoped to the new-order popup only. */
+.st-new-order-v60__heading-right { gap:0 !important; }
+.st-new-order-v60__scroll-hint {
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:0 !important;
+  font-weight:550;
+}
+.st-new-order-v60__scroll-hint::before {
+  content:"";
+  display:block;
+  flex:0 0 1px;
+  width:1px;
+  height:11px;
+  margin-inline:8px;
+  background:#dce2e8;
+  border-radius:0;
+}
+.st-new-order-v60__scroll-hint-arrow {
+  display:inline-block !important;
+  margin-left:3px;
+  animation:st-new-order-v63__arrow 1.35s ease-in-out infinite;
+  transform-origin:center;
+  will-change:transform;
+}
+@keyframes st-new-order-v63__arrow {
+  0%, 15%, 100% { transform:translateY(-1px); opacity:.63; }
+  58% { transform:translateY(2.5px); opacity:1; }
+}
+/* A single centered viewport, independent of the admin page scroll offset. */
+.st-new-order-v56__overlay {
+  --st-new-order-v63__gutter:max(14px, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  position:fixed !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100dvh !important;
+  box-sizing:border-box !important;
+  display:grid !important;
+  place-items:center !important;
+  padding:var(--st-new-order-v63__gutter) 14px !important;
+  overflow:hidden !important;
+}
+.st-new-order-v56__dialog {
+  box-sizing:border-box !important;
+  width:min(100%,574px) !important;
+  min-width:0 !important;
+  max-height:min(850px,calc(100dvh - 2 * var(--st-new-order-v63__gutter))) !important;
+  margin:auto !important;
+  animation:st-new-order-v63__enter 260ms cubic-bezier(.2,.72,.24,1) both !important;
+  transform-origin:center center;
+}
+.st-new-order-v56__scrim {
+  animation:st-new-order-v63__scrim-in 260ms ease-out both !important;
+}
+.st-new-order-v56__overlay[data-state="closing"] .st-new-order-v56__dialog {
+  animation:st-new-order-v63__exit 260ms cubic-bezier(.38,0,.7,.35) both !important;
+  pointer-events:none;
+}
+.st-new-order-v56__overlay[data-state="closing"] .st-new-order-v56__scrim {
+  animation:st-new-order-v63__scrim-out 260ms ease-in both !important;
+}
+@keyframes st-new-order-v63__enter {
+  from { opacity:0; transform:translateY(10px) scale(.987); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes st-new-order-v63__exit {
+  from { opacity:1; transform:translateY(0) scale(1); }
+  to { opacity:0; transform:translateY(10px) scale(.987); }
+}
+@keyframes st-new-order-v63__scrim-in { from { opacity:0; } to { opacity:1; } }
+@keyframes st-new-order-v63__scrim-out { from { opacity:1; } to { opacity:0; } }
+.st-new-order-v56__read:disabled,.st-new-order-v56__view:disabled { cursor:default; }
+@media (prefers-reduced-motion:reduce) {
+  .st-new-order-v60__scroll-hint-arrow,
+  .st-new-order-v56__dialog,
+  .st-new-order-v56__scrim,
+  .st-new-order-v56__overlay[data-state="closing"] .st-new-order-v56__dialog,
+  .st-new-order-v56__overlay[data-state="closing"] .st-new-order-v56__scrim {
+    animation:none !important;
+    will-change:auto;
+  }
+}
+/* END ST ADMIN V63 REFINED ORDER ALERT MOTION AND CENTERING */
+
+/* ==============================================================
+   ST ADMIN V64 STATIONARY POPUP AND ANIMATED SCROLL ARROW
+   Fade in/out without translations or changing the underlying layout.
+   Keep the small arrow independently animated on capable devices.
+   ============================================================== */
+/* V63 uses vertical translation during enter/exit; redefining those
+   existing animations retains their timing but fixes the dialog position. */
+@keyframes st-new-order-v63__enter {
+  from { opacity:0; transform:none; }
+  to   { opacity:1; transform:none; }
+}
+@keyframes st-new-order-v63__exit {
+  from { opacity:1; transform:none; }
+  to   { opacity:0; transform:none; }
+}
+/* The CSS 'translate' longhand is independent from global transform rules,
+   which can otherwise freeze small icons. */
+.st-new-order-v56__overlay .st-new-order-v60__scroll-hint .st-new-order-v60__scroll-hint-arrow {
+  display:inline-block !important;
+  animation:st-new-order-v64__scroll-nudge 1.1s ease-in-out infinite !important;
+  will-change:translate,opacity;
+  transform:none !important;
+}
+@keyframes st-new-order-v64__scroll-nudge {
+  0%, 100% { translate:0 -2px; opacity:.72; }
+  52%      { translate:0 3px; opacity:1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-new-order-v56__overlay .st-new-order-v60__scroll-hint .st-new-order-v60__scroll-hint-arrow {
+    animation:none !important;
+    translate:none !important;
+    will-change:auto !important;
+  }
+}
+/* END ST ADMIN V64 STATIONARY POPUP AND ANIMATED SCROLL ARROW */
+
+/* ST ADMIN V66 HIDE TEMPORARY ORDER ALERT PREVIEW TOOLBAR
+   The component stays mounted: polling, notification popup, alert sound,
+   and its in-popup Safari audio enable control remain fully operational. */
+html body .st-new-order-v56__toolbar-actions {
+  display: none !important;
+}
+/* END ST ADMIN V66 HIDE TEMPORARY ORDER ALERT PREVIEW TOOLBAR */

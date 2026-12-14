@@ -1,10 +1,15 @@
 import { redirect } from "next/navigation";
-import { LockKeyhole, Settings2, ShieldCheck } from "lucide-react";
 
 import AdminShell from "@/components/admin/admin-shell";
 import { createClient } from "@/lib/supabase/server";
 
 import SettingsForm, { type StoreSettings } from "./settings-form";
+import "./settings-v2.css";
+import {
+  defaultSocialProfiles,
+  defaultStoreLocationUrl,
+  normalizeDeliveryCountries,
+} from "@/lib/store-settings-options";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +18,16 @@ const defaultSettings: StoreSettings = {
   support_email: "info@stereophoniestore.com",
   whatsapp_number: "+961 3 161 285",
   instagram_handle: "@stereophoniestore",
+  tiktok_handle: defaultSocialProfiles.tiktok,
+  facebook_handle: defaultSocialProfiles.facebook,
+  x_handle: defaultSocialProfiles.x,
+  location_url: defaultStoreLocationUrl,
 
   delivery_fee: 4,
   free_delivery_threshold: 150,
   delivery_estimate: "3–4 working days",
   delivery_country: "Lebanon",
+  delivery_countries: ["Lebanon"],
 
   cod_enabled: true,
   order_prefix: "STER",
@@ -79,6 +89,18 @@ export default async function AdminSettingsPage() {
         instagram_handle:
           settingsData.instagram_handle ?? defaultSettings.instagram_handle,
 
+        tiktok_handle:
+          settingsData.tiktok_handle ?? defaultSettings.tiktok_handle,
+
+        facebook_handle:
+          settingsData.facebook_handle ?? defaultSettings.facebook_handle,
+
+        x_handle:
+          settingsData.x_handle ?? defaultSettings.x_handle,
+
+        location_url:
+          settingsData.location_url ?? defaultSettings.location_url,
+
         delivery_fee: Number(
           settingsData.delivery_fee ?? defaultSettings.delivery_fee,
         ),
@@ -93,6 +115,11 @@ export default async function AdminSettingsPage() {
 
         delivery_country:
           settingsData.delivery_country ?? defaultSettings.delivery_country,
+
+        delivery_countries: normalizeDeliveryCountries(
+          settingsData.delivery_countries,
+          settingsData.delivery_country ?? defaultSettings.delivery_country
+        ),
 
         cod_enabled: settingsData.cod_enabled ?? defaultSettings.cod_enabled,
 
@@ -138,69 +165,22 @@ export default async function AdminSettingsPage() {
       pageTitle="Settings"
       pageDescription="Configure store identity, delivery, communication, AI and operational preferences."
     >
-      <div className="px-5 py-5 sm:px-7 sm:py-7">
-        <header
-          data-admin-page-intro="true"
-          className="border-b border-black/[0.07] pb-8"
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.28em] text-white/35">
-            Store configuration
-          </p>
-
-          <h2 className="mt-5 text-[clamp(3rem,7vw,6.5rem)] font-semibold uppercase leading-[0.84] tracking-[-0.065em]">
-            System
-            <br />
-            settings
-          </h2>
-
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/45 sm:text-base">
-            Manage safe operational settings used by the store. Passwords,
-            Supabase keys, email API secrets and private authentication
-            credentials are never displayed here.
-          </p>
-        </header>
-
-        <div className="grid gap-4 py-7 sm:grid-cols-2">
-          <div className="flex items-start gap-4 border border-emerald-400/20 bg-emerald-400/[0.035] p-5">
-            <ShieldCheck className="mt-0.5 h-5 w-5 text-emerald-300" />
-
-            <div>
-              <p className="text-sm font-semibold">Administrator protected</p>
-
-              <p className="mt-1 text-xs leading-5 text-white/35">
-                Only active administrator accounts can read or update these
-                settings.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4 border border-white/10 bg-white/[0.025] p-5">
-            <LockKeyhole className="mt-0.5 h-5 w-5 text-white/50" />
-
-            <div>
-              <p className="text-sm font-semibold">Secrets remain private</p>
-
-              <p className="mt-1 text-xs leading-5 text-white/35">
-                Environment variables and customer credentials are not exposed
-                through this page.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6 flex items-center gap-3">
-          <Settings2 className="h-4 w-4 text-white/45" />
-
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-white/35">
-            Store preferences
-          </p>
-        </div>
-
-        <SettingsForm
-          initialSettings={settings}
-          databaseReady={!settingsError}
-        />
-      </div>
+      <SettingsForm
+        initialSettings={settings}
+        databaseReady={!settingsError && Boolean(settingsData)}
+        socialReady={Boolean(
+          settingsData &&
+          "tiktok_handle" in settingsData &&
+          "facebook_handle" in settingsData &&
+          "x_handle" in settingsData &&
+          "location_url" in settingsData
+        )}
+        countryReady={Boolean(
+          settingsData &&
+          "delivery_countries" in settingsData
+        )}
+        viewerId={userId}
+      />
     </AdminShell>
   );
 }

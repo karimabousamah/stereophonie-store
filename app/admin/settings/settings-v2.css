@@ -1,0 +1,2512 @@
+
+/* ===== ADMIN V93 SETTINGS V2 START ===== */
+
+html body .st3-admin #st-admin-settings-v2 {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 20px 24px 32px !important;
+  margin: 0 !important;
+  color: #252a31 !important;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+}
+
+#st-admin-settings-v2 *,
+#st-admin-settings-v2 *::before,
+#st-admin-settings-v2 *::after {
+  box-sizing: border-box;
+}
+
+html body .st3-admin #st-admin-settings-v2 .sv2-inner {
+  width: 100% !important;
+  max-width: 1540px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+}
+
+#st-admin-settings-v2 .sv2-layout {
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation {
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px !important;
+  margin: 0 !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+#st-admin-settings-v2 .sv2-navigation-title {
+  padding: 7px 9px 10px;
+  color: #8b949d;
+  font-size: 9px;
+  font-weight: 680;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation > button {
+  all: unset !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 39px !important;
+  padding: 0 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  color: #60676e !important;
+  background: transparent !important;
+  font-size: 11px !important;
+  font-weight: 580 !important;
+  cursor: pointer !important;
+  transform: none !important;
+  transition: background-color 150ms ease,
+    border-color 150ms ease, color 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation > button:hover {
+  background: #f4f5f6 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation > button.is-active {
+  background: #f0f1f2 !important;
+  border-color: #262a2e !important;
+  color: #262a2e !important;
+}
+
+#st-admin-settings-v2 .sv2-navigation > button > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+#st-admin-settings-v2 .sv2-security {
+  margin-top: 10px;
+  padding: 13px 9px 5px;
+  border-top: 1px solid #e5e8eb;
+}
+
+#st-admin-settings-v2 .sv2-security > svg {
+  width: 17px;
+  height: 17px;
+  color: #646d76;
+  margin-bottom: 7px;
+}
+
+#st-admin-settings-v2 .sv2-security strong {
+  display: block;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#st-admin-settings-v2 .sv2-security p {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  color: #8d959e;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-form,
+html body .st3-admin #st-admin-settings-v2
+.sv2-fieldset {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+section.sv2-panel {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 10px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  overflow: hidden;
+  scroll-margin-top: 90px;
+}
+
+#st-admin-settings-v2 .sv2-panel-head {
+  padding: 16px 18px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-panel-head > h2 {
+  margin: 0 !important;
+  font-size: 14px !important;
+  font-weight: 720 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.02em !important;
+  text-transform: none !important;
+  color: #252a31 !important;
+}
+
+#st-admin-settings-v2 .sv2-panel-head > p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8b949e;
+}
+
+#st-admin-settings-v2 .sv2-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+}
+
+#st-admin-settings-v2 .sv2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+  min-width: 0;
+}
+
+#st-admin-settings-v2 .sv2-field,
+#st-admin-settings-v2 .sv2-field > span {
+  display: block;
+  min-width: 0;
+}
+
+#st-admin-settings-v2 .sv2-field > span {
+  margin: 0 0 7px;
+  color: #555e67;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+#st-admin-settings-v2 .sv2-field.is-wide,
+#st-admin-settings-v2 .sv2-wide {
+  grid-column: 1 / -1;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-field > :is(input,select,textarea) {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 41px !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border: 1px solid #d9dde2 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #252a31 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  transition: border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-field > :is(input,select,textarea):focus {
+  border-color: #262a2e !important;
+  box-shadow: 0 0 0 1px #262a2e !important;
+}
+
+#st-admin-settings-v2 .sv2-field > textarea {
+  resize: vertical;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 18px !important;
+  margin: 0 !important;
+  padding: 13px 14px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 7px !important;
+  background: #fafbfc !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+#st-admin-settings-v2 .sv2-toggle > span {
+  display: block;
+  min-width: 0;
+  flex: 1;
+}
+
+#st-admin-settings-v2 .sv2-toggle strong,
+#st-admin-settings-v2 .sv2-volume strong,
+#st-admin-settings-v2 .sv2-permission strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  color: #30363d;
+}
+
+#st-admin-settings-v2 .sv2-toggle small,
+#st-admin-settings-v2 .sv2-volume small,
+#st-admin-settings-v2 .sv2-permission small {
+  display: block;
+  margin-top: 5px;
+  color: #89929c;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+html body .st3-admin #st-admin-settings-v2
+input[data-st-admin-switch="true"] {
+  flex: 0 0 38px !important;
+  margin: 0 !important;
+}
+
+#st-admin-settings-v2 .sv2-personal-label {
+  color: #858e97;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+#st-admin-settings-v2 .sv2-volume {
+  padding: 6px 14px 12px;
+}
+
+#st-admin-settings-v2 .sv2-volume-head,
+#st-admin-settings-v2 .sv2-volume-control,
+#st-admin-settings-v2 .sv2-permission,
+#st-admin-settings-v2 .sv2-personal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#st-admin-settings-v2 .sv2-volume-head > span {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#st-admin-settings-v2 .sv2-volume-control {
+  margin: 15px 0 9px;
+}
+
+#st-admin-settings-v2 .sv2-volume-control > svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  color: #727b84;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-volume-control > input[type="range"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: #262a2e !important;
+  cursor: pointer;
+}
+
+#st-admin-settings-v2 .sv2-volume > button {
+  margin-top: 12px !important;
+}
+
+#st-admin-settings-v2 .sv2-permission {
+  padding: 4px 14px;
+  flex-wrap: wrap;
+}
+
+#st-admin-settings-v2 .sv2-personal-footer {
+  padding-top: 13px;
+  border-top: 1px solid #e5e8eb;
+  flex-wrap: wrap;
+}
+
+#st-admin-settings-v2 .sv2-personal-footer > span {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #737d86;
+}
+
+#st-admin-settings-v2
+.sv2-personal-footer > span[data-error="true"] {
+  color: #b42318;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  width: auto !important;
+  padding: 0 12px !important;
+  border: 1px solid #d5d9de !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #30363d !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  white-space: nowrap;
+  cursor: pointer;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease,
+    border-color 150ms ease, color 150ms ease,
+    opacity 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button:not(:disabled):hover {
+  background: #f5f6f7 !important;
+  border-color: #92989d !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+#st-admin-settings-v2 button.sv2-button > svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 13px;
+  margin: 0 !important;
+  color: currentColor !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button.sv2-primary {
+  background: #262a2e !important;
+  border-color: #262a2e !important;
+  color: #ffffff !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-primary:not(:disabled):hover {
+  background: #43494e !important;
+  border-color: #43494e !important;
+}
+
+#st-admin-settings-v2 button:disabled {
+  opacity: .45 !important;
+  cursor: default !important;
+}
+
+html body .st3-admin #st-admin-settings-v2 .sv2-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.035) !important;
+}
+
+#st-admin-settings-v2 .sv2-savebar strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 650;
+  color: #30363d;
+}
+
+#st-admin-settings-v2 .sv2-savebar small {
+  display: block;
+  margin-top: 5px;
+  font-size: 10px;
+  color: #89929c;
+}
+
+#st-admin-settings-v2 .sv2-warning {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid #ecc4c0;
+  border-radius: 8px;
+  background: #fff3f2;
+  color: #b42318;
+  font-size: 11px;
+}
+
+#st-admin-settings-v2 :is(button,input):focus-visible {
+  outline: 2px solid #262a2e !important;
+  outline-offset: 2px;
+}
+
+#st-admin-settings-v2 .sv2-spin {
+  animation: sv2-spin 850ms linear infinite !important;
+}
+
+@keyframes sv2-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 1050px) {
+  #st-admin-settings-v2 .sv2-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-navigation {
+    position: static !important;
+    flex-direction: row !important;
+    overflow-x: auto;
+  }
+
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-navigation > button {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap;
+  }
+
+  #st-admin-settings-v2 .sv2-navigation-title,
+  #st-admin-settings-v2 .sv2-security {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-settings-v2 {
+    padding: 14px 12px 24px !important;
+  }
+
+  #st-admin-settings-v2 .sv2-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #st-admin-settings-v2 .sv2-panel-body {
+    padding: 13px;
+  }
+
+  #st-admin-settings-v2 .sv2-savebar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #st-admin-settings-v2 * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93 SETTINGS V2 END ===== */
+
+
+/* ===== ADMIN V93.1 STATIONARY SETTINGS CONTROLS START ===== */
+
+html body .st3-admin #st-admin-settings-v2
+:is(button.sv2-button, .sv2-navigation > button),
+
+html body .st3-admin #st-admin-settings-v2
+:is(button.sv2-button, .sv2-navigation > button)
+:is(:hover,:active,:focus,:focus-visible) {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+}
+
+/* Preserve actual loading spinners, but prevent
+   decorative button icons from moving on hover. */
+
+html body .st3-admin #st-admin-settings-v2
+:is(button.sv2-button, .sv2-navigation > button)
+svg:not(.sv2-spin),
+
+html body .st3-admin #st-admin-settings-v2
+:is(button.sv2-button, .sv2-navigation > button)
+:is(:hover,:active,:focus,:focus-visible)
+svg:not(.sv2-spin) {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+  transition: color 150ms ease, stroke 150ms ease !important;
+  flex-shrink: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button > svg.sv2-spin {
+  animation: sv2-spin 850ms linear infinite !important;
+}
+
+
+/* Canonical text-only preferences feedback. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer > span[data-feedback] {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  min-height: 21px !important;
+  margin: 0 !important;
+  padding: 3px 9px !important;
+  border: 1px solid transparent !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: #737d86 !important;
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Helvetica Neue", Arial, sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  letter-spacing: .02em !important;
+  text-transform: none !important;
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer
+> span[data-feedback="true"][data-error="false"] {
+  background: #ecf8f1 !important;
+  border-color: #c8e6d4 !important;
+  color: #227749 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer
+> span[data-feedback="true"][data-error="true"] {
+  background: #fff2f1 !important;
+  border-color: #ecc4c0 !important;
+  color: #b42318 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer > span[data-feedback="false"] {
+  padding: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  font-weight: 500 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-settings-v2
+  button.sv2-button > svg.sv2-spin {
+    animation: none !important;
+  }
+}
+
+/* ===== ADMIN V93.1 STATIONARY SETTINGS CONTROLS END ===== */
+
+
+/* ===== ADMIN V93.2 SETTINGS FUNCTIONAL REFINEMENTS START ===== */
+
+#st-admin-settings-v2 .sv2-picker-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #555e67;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-picker-trigger {
+  display: flex !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  min-height: 41px !important;
+  height: auto !important;
+  padding: 10px 12px !important;
+  text-align: left !important;
+}
+
+#st-admin-settings-v2 .sv2-picker-trigger > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html body .st3-admin #st-admin-settings-v2
+dialog.sv2-picker-dialog {
+  position: fixed !important;
+  inset: 0 !important;
+  width: min(500px, calc(100% - 32px)) !important;
+  max-height: calc(100dvh - 32px) !important;
+  margin: auto !important;
+  padding: 0 !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 12px !important;
+  background: white !important;
+  color: #252a31 !important;
+  box-shadow: 0 25px 80px rgba(0,0,0,.18) !important;
+  overflow-y: auto !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+dialog.sv2-picker-dialog:not([open]) {
+  display: none !important;
+}
+
+#st-admin-settings-v2 .sv2-picker-dialog[open] {
+  animation: sv2-picker-enter 240ms ease both;
+}
+
+#st-admin-settings-v2 .sv2-picker-dialog::backdrop {
+  background: rgba(28,34,40,.48);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+@keyframes sv2-picker-enter {
+  from { opacity: 0; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+#st-admin-settings-v2 .sv2-picker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+#st-admin-settings-v2 .sv2-picker-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 720;
+  color: #252a31;
+}
+
+#st-admin-settings-v2 .sv2-picker-head p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #89929c;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-picker-close {
+  width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  font-size: 21px !important;
+  font-weight: 400 !important;
+  flex: 0 0 32px;
+}
+
+#st-admin-settings-v2 .sv2-picker-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-picker-option {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px;
+  min-height: 42px;
+  padding: 10px 12px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 6px !important;
+  background: white !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  cursor: pointer;
+  transition: background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-picker-option[data-selected="true"] {
+  background: #f4f5f6 !important;
+  border-color: #262a2e !important;
+}
+
+#st-admin-settings-v2 .sv2-picker-option input {
+  appearance: auto !important;
+  accent-color: #262a2e;
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+
+#st-admin-settings-v2 .sv2-picker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #e5e8eb;
+  font-size: 11px;
+  color: #89929c;
+}
+
+
+/* Store status selector */
+
+#st-admin-settings-v2 .sv2-status-options {
+  display: grid;
+  gap: 8px;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px;
+  padding: 13px 14px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 7px !important;
+  background: white !important;
+  cursor: pointer;
+  transition: background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option:has(input:checked) {
+  border-color: #262a2e !important;
+  background: #f7f8f9 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option:hover {
+  background: #f5f6f7 !important;
+}
+
+#st-admin-settings-v2 .sv2-status-option input {
+  appearance: auto !important;
+  accent-color: #262a2e;
+  width: 16px !important;
+  height: 16px !important;
+  min-height: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: 0 0 16px;
+}
+
+#st-admin-settings-v2 .sv2-status-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+#st-admin-settings-v2 .sv2-status-copy strong {
+  display: block;
+  color: #30363d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+#st-admin-settings-v2 .sv2-status-copy small {
+  display: block;
+  margin-top: 5px;
+  color: #89929c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+html body .st3-admin #st-admin-settings-v2
+span.sv2-status-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0;
+  min-height: 21px;
+  padding: 3px 9px !important;
+  border: 1px solid !important;
+  border-radius: 999px !important;
+  font-size: 9px !important;
+  font-weight: 650 !important;
+  letter-spacing: .02em !important;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-status-badge[data-status="operational"] {
+  background: #ecf8f1 !important;
+  border-color: #c8e6d4 !important;
+  color: #227749 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-status-badge[data-status="maintenance"] {
+  background: #fff8ee !important;
+  border-color: #f0d8b0 !important;
+  color: #ad7723 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-status-badge[data-status="closed"] {
+  background: #fff2f1 !important;
+  border-color: #ecc4c0 !important;
+  color: #b42318 !important;
+}
+
+/* Correct hover-state selector specificity. */
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button:is(:hover,:focus,:active),
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation > button:is(:hover,:focus,:active),
+html body .st3-admin #st-admin-settings-v2
+button.sv2-button:is(:hover,:focus,:active) svg:not(.sv2-spin),
+html body .st3-admin #st-admin-settings-v2
+.sv2-navigation > button:is(:hover,:focus,:active) svg:not(.sv2-spin) {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #st-admin-settings-v2 .sv2-picker-dialog {
+    animation: none !important;
+  }
+}
+
+/* ===== ADMIN V93.2 SETTINGS FUNCTIONAL REFINEMENTS END ===== */
+
+
+/* ===== ADMIN V93.3 SETTINGS REFINEMENTS START ===== */
+
+#st-admin-settings-v2 .sv2-language-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-language-option {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 14px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 7px !important;
+  background: #fafbfc !important;
+  cursor: pointer;
+}
+
+#st-admin-settings-v2 .sv2-language-option strong,
+#st-admin-settings-v2 .sv2-social-intro strong {
+  display: block;
+  color: #30363d;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+#st-admin-settings-v2 .sv2-language-option small,
+#st-admin-settings-v2 .sv2-social-intro small,
+#st-admin-settings-v2 .sv2-setting-help {
+  display: block;
+  color: #89929c;
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+#st-admin-settings-v2 .sv2-social-fields {
+  padding-top: 16px;
+  border-top: 1px solid #e5e8eb;
+}
+
+#st-admin-settings-v2 .sv2-social-intro {
+  margin-bottom: 15px;
+}
+
+#st-admin-settings-v2 .sv2-country-search {
+  padding: 14px 20px 0;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-search input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 40px !important;
+  padding: 10px 12px !important;
+  border: 1px solid #d9dde2 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #30363d !important;
+  font-size: 12px !important;
+}
+
+#st-admin-settings-v2 .sv2-country-options {
+  max-height: min(350px, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-picker-option:hover {
+  background: #f5f6f7 !important;
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button:not(:disabled):hover svg:not(.sv2-spin) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+}
+
+@media (max-width: 760px) {
+  #st-admin-settings-v2 .sv2-language-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ===== ADMIN V93.3 SETTINGS REFINEMENTS END ===== */
+
+
+/* ===== ADMIN V93.4 SETTINGS RELIABILITY START ===== */
+
+#st-admin-settings-v2 .sv2-country-field {
+  min-width: 0;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field button.st-admin-category-picker__trigger {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+button.st-admin-category-picker__trigger:hover {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field button svg:not(.st-admin-category-picker__chevron) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-migration-notice {
+  box-sizing: border-box !important;
+  padding: 12px 15px !important;
+  margin: 0 0 14px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  color: #737d86 !important;
+  font-size: 11px !important;
+  line-height: 1.6 !important;
+  box-shadow: none !important;
+}
+
+/* ===== ADMIN V93.4 SETTINGS RELIABILITY END ===== */
+
+
+/* ===== ADMIN V93.5 SETTINGS REFINEMENTS START ===== */
+
+/* Match the Delivery estimate input dimensions exactly. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  align-self: start !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker {
+  box-sizing: border-box !important;
+  display: block !important;
+  width: 100% !important;
+  height: 41px !important;
+  min-height: 41px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker > button.st-admin-category-picker__trigger {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 41px !important;
+  min-height: 41px !important;
+  max-height: 41px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 1px solid #d9dde2 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker > button.st-admin-category-picker__trigger
+:is(.st-admin-category-picker__trigger-icon) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker__trigger-copy {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker__trigger-copy > strong {
+  display: block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  color: #252a31 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker > button.st-admin-category-picker__trigger:hover {
+  border-color: #a0a6ad !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker > button.st-admin-category-picker__trigger.is-open,
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker > button.st-admin-category-picker__trigger:focus-visible {
+  border-color: #262a2e !important;
+  box-shadow: 0 0 0 1px #262a2e !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker__chevron {
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+}
+
+
+/* Establish a common content alignment within Notifications. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications {
+  --sv2-notification-content-inset: 15px;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications label.sv2-toggle {
+  padding-inline:
+    calc(var(--sv2-notification-content-inset) - 1px)
+    !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications
+:is(.sv2-volume, .sv2-permission, .sv2-personal-label,
+    .sv2-personal-footer) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-inline: 0 !important;
+  padding-inline:
+    var(--sv2-notification-content-inset) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications
+:is(.sv2-volume-head, .sv2-volume-control) {
+  width: 100% !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume > small {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume > button {
+  margin-left: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications
+:is(button.sv2-button, button.sv2-button:hover) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications
+button.sv2-button svg:not(.sv2-spin) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  transition: color 150ms ease, stroke 150ms ease !important;
+}
+
+/* ===== ADMIN V93.5 SETTINGS REFINEMENTS END ===== */
+
+
+/* ===== ADMIN V93.6 SETTINGS REFINEMENTS START ===== */
+
+/* Five delivery fields on one line when space permits. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery .sv2-panel-body {
+  container-type: inline-size;
+  container-name: sv2-delivery;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-delivery-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px !important;
+}
+
+@container sv2-delivery (min-width: 900px) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-delivery-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@container sv2-delivery (max-width: 480px) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-delivery-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+#st-admin-settings-v2 .sv2-delivery-grid > * {
+  min-width: 0;
+}
+
+/* Keep country text left-aligned, not centered. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker__trigger-copy {
+  justify-content: flex-start !important;
+  align-items: center !important;
+  text-align: left !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field
+.st-admin-category-picker__trigger-copy > strong {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+
+/* Delivery estimate field — same size as other inputs. */
+
+#st-admin-settings-v2 .sv2-estimate-field {
+  min-width: 0;
+  width: 100%;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 41px !important;
+  min-height: 41px !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border: 1px solid #d9dde2 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #252a31 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-align: left !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transition: border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger > span {
+  min-width: 0 !important;
+  flex: 1 !important;
+  text-align: left !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger > svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex: 0 0 14px !important;
+  color: #89929c !important;
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger[aria-expanded="true"],
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger:focus-visible {
+  border-color: #262a2e !important;
+  box-shadow: 0 0 0 1px #262a2e !important;
+}
+
+
+/* Anchored estimate popup. Scoped independently because
+   it is rendered into document.body through a portal. */
+
+html body .sv2-estimate-popup {
+  position: fixed !important;
+  z-index: 10000 !important;
+  box-sizing: border-box;
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border: 1px solid #d9dde2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #252a31;
+  box-shadow: 0 12px 36px rgba(0,0,0,.12);
+  font-family: -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  animation: sv2-estimate-in 180ms ease both;
+}
+
+html body .sv2-estimate-popup[data-open="false"] {
+  pointer-events: none;
+  animation: sv2-estimate-out 180ms ease both;
+}
+
+@keyframes sv2-estimate-in {
+  from { opacity: 0; transform: scale(.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes sv2-estimate-out {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(.98); }
+}
+
+.sv2-estimate-popup *,
+.sv2-estimate-popup *::before,
+.sv2-estimate-popup *::after {
+  box-sizing: border-box;
+}
+
+.sv2-estimate-popup > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px;
+  border-bottom: 1px solid #e5e8eb;
+}
+
+.sv2-estimate-popup > header strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sv2-estimate-popup small {
+  display: block;
+  margin-top: 5px;
+  color: #89929c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.sv2-estimate-options {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 17px 15px;
+}
+
+.sv2-estimate-options > label {
+  display: block;
+}
+
+.sv2-estimate-options > label > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: #555e67;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sv2-estimate-options > label strong {
+  color: #252a31;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+html body .sv2-estimate-popup input[type="range"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  width: 100% !important;
+  height: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  accent-color: #262a2e !important;
+  cursor: pointer;
+}
+
+.sv2-estimate-preview {
+  padding: 12px;
+  border: 1px solid #dfe4e9;
+  border-radius: 6px;
+  background: #f7f8f9;
+}
+
+.sv2-estimate-preview > small {
+  margin: 0 0 6px;
+}
+
+.sv2-estimate-preview > strong {
+  color: #252a31;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.sv2-estimate-popup > footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 15px;
+  border-top: 1px solid #e5e8eb;
+}
+
+html body .sv2-estimate-popup button {
+  display: inline-flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border: 1px solid #d9dde2 !important;
+  border-radius: 6px !important;
+  background: #ffffff !important;
+  color: #30363d !important;
+  font: inherit !important;
+  cursor: pointer;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+  transition: background-color 150ms ease,
+    border-color 150ms ease !important;
+}
+
+html body .sv2-estimate-popup button.sv2-estimate-close {
+  flex: 0 0 30px;
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  font-size: 20px !important;
+}
+
+html body .sv2-estimate-popup button.sv2-estimate-apply {
+  background: #262a2e !important;
+  border-color: #262a2e !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+html body .sv2-estimate-popup button.sv2-estimate-apply:hover {
+  background: #41464b !important;
+  border-color: #41464b !important;
+}
+
+
+/* Notification volume starts at the outer edge of
+   the adjacent preference cards, not their inner text inset. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume {
+  width: 100% !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume-head,
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume-control {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  width: 100% !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume > small,
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume > button {
+  margin-left: 0 !important;
+  margin-inline-start: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-notifications .sv2-volume-control > svg {
+  margin-inline: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .sv2-estimate-popup,
+  html body .sv2-estimate-popup[data-open="false"] {
+    animation: none !important;
+  }
+}
+
+/* ===== ADMIN V93.6 SETTINGS REFINEMENTS END ===== */
+
+
+/* ===== ADMIN V93.7 SETTINGS TOOLBAR START ===== */
+
+/* Full-width Settings layout. */
+
+html body .st3-admin #st-admin-settings-v2 .sv2-layout {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2 .sv2-form {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar {
+  position: sticky !important;
+  top: var(--sv2-sticky-top, 76px) !important;
+  z-index: 15 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-toolbar-row {
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 7px !important;
+  border: 1px solid #dfe4e9 !important;
+  border-radius: 8px !important;
+  background: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,.035) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  scrollbar-width: none;
+}
+
+#st-admin-settings-v2
+.sv2-top-navigation::-webkit-scrollbar {
+  display: none;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation > button {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  gap: 6px !important;
+  min-height: 35px !important;
+  height: 35px !important;
+  width: auto !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 5px !important;
+  background: transparent !important;
+  color: #60676e !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation > button:hover {
+  background: #f4f5f6 !important;
+  color: #262a2e !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation > button.is-active {
+  background: #f0f1f2 !important;
+  border-color: #262a2e !important;
+  color: #262a2e !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation > button > svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex: 0 0 13px !important;
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-top-navigation > button > span {
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+  white-space: nowrap !important;
+}
+
+#st-admin-settings-v2 .sv2-toolbar-save {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+#st-admin-settings-v2 .sv2-unsaved-indicator {
+  color: #89929c;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+#st-admin-settings-v2
+.sv2-unsaved-indicator:empty {
+  display: none;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-toolbar-save button {
+  min-height: 35px !important;
+  height: 35px !important;
+  flex-shrink: 0 !important;
+}
+
+/* Stationary buttons and icons. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar button,
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar button:is(:hover,:focus,:active),
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar button svg:not(.sv2-spin),
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar button:is(:hover,:focus,:active)
+svg:not(.sv2-spin) {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar button svg:not(.sv2-spin) {
+  animation: none !important;
+  transition:
+    color 150ms ease,
+    stroke 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+section.sv2-panel {
+  scroll-margin-top:
+    var(--sv2-section-scroll-offset, 145px) !important;
+}
+
+/* Canonical success/error notice in document flow. */
+
+#st-admin-settings-v2 .sv2-notice-slot {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+
+#st-admin-settings-v2 .sv2-notice-slot:empty {
+  display: none;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-notice-slot .st-category-action-notice-v4 {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+/* Contextual storage feedback. */
+
+#st-admin-settings-v2 .sv2-field-availability {
+  display: block;
+  margin-top: 6px;
+  color: #89929c;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+#st-admin-settings-v2 .sv2-country-settings {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Semantic whole-card status colors. */
+
+#st-admin-settings-v2
+.sv2-status-option[data-status="operational"] {
+  --sv2-status-color: #227749;
+  --sv2-status-bg: #ecf8f1;
+  --sv2-status-hover: #e4f5ea;
+  --sv2-status-border: #b6dfc6;
+  --sv2-status-glow: rgba(34,119,73,.14);
+}
+
+#st-admin-settings-v2
+.sv2-status-option[data-status="maintenance"] {
+  --sv2-status-color: #ad7723;
+  --sv2-status-bg: #fff8ee;
+  --sv2-status-hover: #fff1dd;
+  --sv2-status-border: #efd3a8;
+  --sv2-status-glow: rgba(173,119,35,.14);
+}
+
+#st-admin-settings-v2
+.sv2-status-option[data-status="closed"] {
+  --sv2-status-color: #b42318;
+  --sv2-status-bg: #fff2f1;
+  --sv2-status-hover: #ffe8e6;
+  --sv2-status-border: #ecc4c0;
+  --sv2-status-glow: rgba(180,35,24,.13);
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status] {
+  min-height: 64px !important;
+  background: var(--sv2-status-bg) !important;
+  border: 1px solid var(--sv2-status-border) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:hover {
+  background: var(--sv2-status-hover) !important;
+  border-color: var(--sv2-status-color) !important;
+  transform: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:has(input:checked) {
+  border-color: var(--sv2-status-color) !important;
+  background: var(--sv2-status-bg) !important;
+  box-shadow:
+    0 0 0 2px var(--sv2-status-glow),
+    0 3px 12px var(--sv2-status-glow) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-status-option[data-status]
+:is(.sv2-status-copy, .sv2-status-copy strong,
+    .sv2-status-copy small) {
+  color: var(--sv2-status-color) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-status-option[data-status] input[type="radio"] {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  accent-color: var(--sv2-status-color) !important;
+  background: transparent !important;
+}
+
+/* Responsive navigation. */
+
+@media (max-width: 1250px) {
+  #st-admin-settings-v2 .sv2-unsaved-indicator {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-toolbar-row {
+    flex-wrap: wrap !important;
+    gap: 7px !important;
+  }
+
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-top-navigation {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+
+  #st-admin-settings-v2 .sv2-toolbar-save {
+    margin-left: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #st-admin-settings-v2 .sv2-top-navigation > button,
+  #st-admin-settings-v2 .sv2-status-option {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93.7 SETTINGS TOOLBAR END ===== */
+
+
+/* ===== ADMIN V93.8 SETTINGS REFINEMENTS START ===== */
+
+/* Sticky toolbar touches the main admin header. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar {
+  top: var(--sv2-sticky-top, 64px) !important;
+  margin-top: 0 !important;
+}
+
+
+/* Unselected store availability options remain neutral. */
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:not(:has(input:checked)) {
+  background: #f7f8f9 !important;
+  border-color: #dfe4e9 !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:not(:has(input:checked)):hover {
+  background: #f0f1f2 !important;
+  border-color: #b9bfc5 !important;
+  box-shadow: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:not(:has(input:checked))
+.sv2-status-copy strong {
+  color: #454c53 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:not(:has(input:checked))
+.sv2-status-copy small {
+  color: #89929c !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:not(:has(input:checked))
+input[type="radio"] {
+  accent-color: #89929c !important;
+}
+
+
+/* Only the selected status receives its semantic color. */
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:has(input:checked) {
+  background: var(--sv2-status-bg) !important;
+  border-color: var(--sv2-status-color) !important;
+  box-shadow:
+    0 0 0 2px var(--sv2-status-glow),
+    0 3px 12px var(--sv2-status-glow) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:has(input:checked)
+:is(.sv2-status-copy strong, .sv2-status-copy small) {
+  color: var(--sv2-status-color) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+label.sv2-status-option[data-status]:has(input:checked)
+input[type="radio"] {
+  accent-color: var(--sv2-status-color) !important;
+}
+
+
+/* Keep all five delivery fields aligned at the top. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-delivery-grid {
+  align-items: start !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-delivery-grid > * {
+  align-self: start !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-settings {
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+
+/* Hide empty sound-test feedback without moving Reset preferences. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer > span[data-feedback="false"] {
+  display: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-personal-footer > button {
+  margin-inline-start: auto !important;
+}
+
+/* ===== ADMIN V93.8 SETTINGS REFINEMENTS END ===== */
+
+
+/* ===== ADMIN V93.9.1 SETTINGS START ===== */
+
+/* Match the established Products sticky architecture. */
+
+html body .st3-admin #st-admin-settings-v2,
+html body .st3-admin #st-admin-settings-v2 .sv2-layout,
+html body .st3-admin #st-admin-settings-v2 .sv2-form {
+  overflow: visible !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar {
+  position: sticky !important;
+  top: 64px !important;
+  z-index: 30 !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar > .sv2-toolbar-row {
+  margin-top: 0 !important;
+  border-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  background: #ffffff !important;
+}
+
+@media (max-width: 760px) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-sticky-toolbar {
+    top: 56px !important;
+  }
+}
+
+
+/* Delivery estimate chevron. */
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger[aria-expanded] > svg {
+  transform: rotate(0deg) !important;
+  rotate: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transform-origin: center !important;
+  animation: none !important;
+  transition:
+    transform 180ms cubic-bezier(.2,.75,.25,1)
+    !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+button.sv2-estimate-trigger[aria-expanded="true"] > svg {
+  transform: rotate(180deg) !important;
+}
+
+
+/* Delivery countries chevron only.
+   Do not animate the search icon. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker
+button.st-admin-category-picker__trigger[aria-expanded]
+> svg.st-admin-category-picker__chevron {
+  transform: rotate(0deg) !important;
+  rotate: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  transform-origin: center !important;
+  animation: none !important;
+  transition:
+    transform 180ms cubic-bezier(.2,.75,.25,1)
+    !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-field .st-admin-category-picker
+button.st-admin-category-picker__trigger[aria-expanded="true"]
+> svg.st-admin-category-picker__chevron {
+  transform: rotate(180deg) !important;
+}
+
+
+/* Align all five delivery fields. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-delivery-grid {
+  align-items: start !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-delivery-grid > * {
+  align-self: start !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-country-settings {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+}
+
+
+/* Reduced-motion accessibility support. */
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-settings-v2
+  button.sv2-estimate-trigger[aria-expanded] > svg,
+
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-country-field .st-admin-category-picker
+  button.st-admin-category-picker__trigger[aria-expanded]
+  > svg.st-admin-category-picker__chevron {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93.9.1 SETTINGS END ===== */
+
+
+/* ===== ADMIN V93.10 SETTINGS START ===== */
+
+/* Keep the canonical notification above the toolbar. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar > .sv2-notice-slot {
+  display: flow-root;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar > .sv2-notice-slot:empty {
+  display: none;
+}
+
+
+/* Stationary delivery estimate trigger.
+   Hover must never move or rotate its arrow. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery button.sv2-estimate-trigger,
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery button.sv2-estimate-trigger:is(
+  :hover, :active, :focus, :focus-visible
+) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery button.sv2-estimate-trigger[aria-expanded] > svg {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  transform-origin: center !important;
+  animation: none !important;
+  transition: rotate 240ms cubic-bezier(.2,.75,.25,1)
+    !important;
+  margin: 0 !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button.sv2-estimate-trigger[aria-expanded="true"] > svg,
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button.sv2-estimate-trigger[aria-expanded="true"]:hover > svg {
+  rotate: 180deg !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button.sv2-estimate-trigger[aria-expanded="false"]:hover > svg {
+  rotate: 0deg !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+
+/* Country arrow: only expanded state controls rotation. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery .sv2-country-field
+button.st-admin-category-picker__trigger[aria-expanded]
+> svg.st-admin-category-picker__chevron {
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+  rotate: 0deg !important;
+  animation: none !important;
+  transform-origin: center !important;
+  transition: rotate 240ms cubic-bezier(.2,.75,.25,1)
+    !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery .sv2-country-field
+button.st-admin-category-picker__trigger[aria-expanded="true"]
+> svg.st-admin-category-picker__chevron,
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery .sv2-country-field
+button.st-admin-category-picker__trigger[aria-expanded="true"]:hover
+> svg.st-admin-category-picker__chevron {
+  rotate: 180deg !important;
+  transform: none !important;
+  translate: none !important;
+}
+
+
+/* Smooth entrance and exit for both Settings popups.
+   The country selector is scoped using its actual ARIA label. */
+
+html body .sv2-estimate-popup[data-open],
+html body .st-admin-category-picker__dropdown.st-admin-directory-popup-motion-v29[aria-label="Choose delivery countries"] {
+  animation: none !important;
+  transform-origin: top center !important;
+  visibility: visible !important;
+  transition:
+    opacity 240ms cubic-bezier(.2,.75,.25,1),
+    transform 240ms cubic-bezier(.2,.75,.25,1)
+    !important;
+}
+
+html body .sv2-estimate-popup[data-open="true"],
+html body .st-admin-category-picker__dropdown.st-admin-directory-popup-motion-v29[aria-label="Choose delivery countries"].is-open {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  filter: none !important;
+  pointer-events: auto !important;
+}
+
+html body .sv2-estimate-popup[data-open="false"],
+html body .st-admin-category-picker__dropdown.st-admin-directory-popup-motion-v29[aria-label="Choose delivery countries"].is-closing {
+  opacity: 0 !important;
+  transform: scale(.98) !important;
+  filter: none !important;
+  pointer-events: none !important;
+}
+
+@starting-style {
+  html body .sv2-estimate-popup[data-open="true"],
+  html body .st-admin-category-picker__dropdown.st-admin-directory-popup-motion-v29[aria-label="Choose delivery countries"].is-open {
+    opacity: 0 !important;
+    transform: scale(.98) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .sv2-estimate-popup[data-open],
+  html body .st-admin-category-picker__dropdown.st-admin-directory-popup-motion-v29[aria-label="Choose delivery countries"],
+  html body .st3-admin #st-admin-settings-v2
+  #settings-delivery button.sv2-estimate-trigger[aria-expanded] > svg,
+  html body .st3-admin #st-admin-settings-v2
+  #settings-delivery .sv2-country-field
+  button[aria-expanded] > svg.st-admin-category-picker__chevron {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93.10 SETTINGS END ===== */
+
+
+/* ===== ADMIN V93.11 SETTINGS START ===== */
+
+
+/* Normal toolbar: all four corners rounded. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar > .sv2-toolbar-row {
+  border-top: 1px solid #dfe4e9 !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+  transition:
+    border-top-left-radius 160ms ease,
+    border-top-right-radius 160ms ease,
+    border-top-color 160ms ease !important;
+}
+
+
+/* Pinned toolbar: only the top corners become sharp.
+   Keep border thickness stable to avoid layout movement. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar[data-pinned="true"]
+> .sv2-toolbar-row {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top-color: transparent !important;
+}
+
+
+/* Completely stationary selector buttons. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded],
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded]:is(
+  :hover, :focus, :focus-visible, :active
+) {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease !important;
+}
+
+
+/* Isolated chevron: fixed size and fixed position. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded]
+[data-sv2-chevron] {
+  box-sizing: border-box !important;
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+  max-width: 14px !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: #89929c !important;
+  position: relative !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
+}
+
+
+/* Original Lucide-style chevron geometry.
+   No SVG DOM element means no inherited SVG hover animation. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded]
+[data-sv2-chevron]::before {
+  content: "" !important;
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+  background-color: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6 -6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6 -6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(0deg) !important;
+  transform-origin: center center !important;
+  translate: none !important;
+  scale: 1 !important;
+  animation: none !important;
+  transition:
+    transform 220ms cubic-bezier(.2,.75,.25,1) !important;
+}
+
+
+/* ONLY the expanded state determines the arrow direction. */
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded="true"]
+[data-sv2-chevron]::before {
+  transform: rotate(180deg) !important;
+}
+
+html body .st3-admin #st-admin-settings-v2
+#settings-delivery
+button[data-sv2-delivery-trigger][aria-expanded="false"]
+[data-sv2-chevron]::before {
+  transform: rotate(0deg) !important;
+}
+
+
+/* Reduced-motion accessibility. */
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-sticky-toolbar > .sv2-toolbar-row,
+
+  html body .st3-admin #st-admin-settings-v2
+  #settings-delivery
+  button[data-sv2-delivery-trigger][aria-expanded]
+  [data-sv2-chevron]::before {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93.11 SETTINGS END ===== */
+
+
+/* ===== ADMIN V93.12 SETTINGS START ===== */
+
+/*
+ * Canonical stacking order:
+ *
+ * Main admin header: 30
+ * Apple Island:      29
+ * Settings toolbar:  28
+ *
+ * Preserve the Island's existing behind-header
+ * entrance and exit animation.
+ */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar {
+  z-index: 28 !important;
+}
+
+
+/* Default toolbar: four rounded corners. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar > .sv2-toolbar-row,
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar:not([data-sv2-docked="true"])
+> .sv2-toolbar-row {
+  border-top: 1px solid #dfe4e9 !important;
+
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+
+  transition:
+    border-top-left-radius 160ms ease,
+    border-top-right-radius 160ms ease,
+    border-top-color 160ms ease !important;
+}
+
+
+/* Docked toolbar: integrate with the main header. */
+
+html body .st3-admin #st-admin-settings-v2
+.sv2-sticky-toolbar[data-sv2-docked="true"]
+> .sv2-toolbar-row {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+
+  border-bottom-left-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+
+  border-top-color: transparent !important;
+}
+
+
+/* Respect accessibility motion preferences. */
+
+@media (prefers-reduced-motion: reduce) {
+  html body .st3-admin #st-admin-settings-v2
+  .sv2-sticky-toolbar > .sv2-toolbar-row {
+    transition: none !important;
+  }
+}
+
+/* ===== ADMIN V93.12 SETTINGS END ===== */

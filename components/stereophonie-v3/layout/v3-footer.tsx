@@ -2,20 +2,27 @@
 
 import Link from "next/link";
 import WishlistReadyLink from "@/components/wishlist/wishlist-ready-link";
-import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter } from "react-icons/fa6";
 
 import { V3BrandLogo } from "@/components/stereophonie-v3/shared/v3-brand-logo";
 import { useStoreSettings } from "@/components/storefront/store-settings-provider";
+import {
+  socialProfileUrl,
+  storeLocationUrl,
+} from "@/lib/store-settings-options";
 import { MapPin } from "lucide-react";
 
 export default function V3Footer() {
-  const { instagramHandle } = useStoreSettings();
+  const {
+    instagramHandle, tiktokHandle, facebookHandle, xHandle,
+    locationUrl,
+  } = useStoreSettings();
 
-  const instagramUsername = instagramHandle.replace(/^@/, "").trim();
-
-  const instagramHref = instagramUsername
-    ? `https://www.instagram.com/${instagramUsername}`
-    : "https://www.instagram.com/stereophoniestore";
+  const instagramHref = socialProfileUrl("instagram", instagramHandle);
+  const tiktokHref = socialProfileUrl("tiktok", tiktokHandle);
+  const facebookHref = socialProfileUrl("facebook", facebookHandle);
+  const xHref = socialProfileUrl("x", xHandle);
+  const locationHref = storeLocationUrl(locationUrl);
 
   return (
     <footer className="st3-footer">
@@ -62,36 +69,48 @@ export default function V3Footer() {
               className="st3-footer__socials"
               aria-label="Stereophonie social media"
             >
-              <a
+              {instagramHref && (<a
                 href={instagramHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Stereophonie on Instagram"
               >
                 <FaInstagram />
-              </a>
+              </a>)}
 
-              <a
-                href="https://www.tiktok.com/@stereophoniestore?_r=1&_t=ZS-98jTbFPraRc"
+              {tiktokHref && (<a
+                href={tiktokHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Stereophonie on TikTok"
               >
                 <FaTiktok />
-              </a>
+              </a>)}
 
-              <a
-                href="https://www.facebook.com/stereophoniestore"
+              {facebookHref && (<a
+                href={facebookHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Stereophonie on Facebook"
               >
                 <FaFacebookF />
-              </a>
+              </a>)}
+
+              {xHref && (
+                <a
+                  href={xHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X (Twitter)"
+                  title="X (Twitter)"
+                >
+                  <FaXTwitter />
+                </a>
+              )}
             </div>
 
-            <a
-              href="https://maps.google.com/?q=Stereophonie"
+            {locationHref && (<a
+              href={locationHref}
               target="_blank"
               rel="noopener noreferrer"
               className="st3-footer__store-location"
@@ -106,7 +125,7 @@ export default function V3Footer() {
 
               <span>Store location</span>
 
-            </a>
+            </a>)}
           </div>
 
           <div className="st3-footer__columns">

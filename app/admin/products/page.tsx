@@ -38,7 +38,11 @@ async function ProductsDirectory({
 
   const productsQueryStartedAt = performance.now();
 
-  const { data: products, error } = await supabase
+  // ADMIN V94.3 — Complete product directory retrieval.
+  const productDirectoryPageSize = 500;
+
+  const loadProductDirectoryPage = (from: number) =>
+    supabase
     .from("products")
     .select(
       `
@@ -52,7 +56,13 @@ async function ProductsDirectory({
       is_new_arrival,
       created_at,
         category_id,
+        subcategory_id,
         brand_id,
+
+      product_category_assignments (
+        category_id,
+        subcategory_id
+      ),
 
       product_variants (
         id,
@@ -67,10 +77,57 @@ async function ProductsDirectory({
         availability_status
       )
     `,
+      from === 0 ? { count: "exact" } : undefined,
     )
     .order("created_at", {
       ascending: false,
-    });
+    })
+    .order("id", { ascending: true })
+    .range(
+      from,
+      from + productDirectoryPageSize - 1,
+    );
+
+  const firstProductPage =
+    await loadProductDirectoryPage(0);
+
+  const products = [...(firstProductPage.data ?? [])];
+
+  let error = firstProductPage.error;
+
+  let receivedProducts =
+    firstProductPage.data?.length ?? 0;
+
+  while (
+    !error &&
+    receivedProducts > 0 &&
+    (
+      firstProductPage.count === null ||
+      products.length < firstProductPage.count
+    )
+  ) {
+    const nextProductPage =
+      await loadProductDirectoryPage(products.length);
+
+    if (nextProductPage.error) {
+      error = nextProductPage.error;
+      break;
+    }
+
+    const nextProducts = nextProductPage.data ?? [];
+
+    receivedProducts = nextProducts.length;
+
+    products.push(...nextProducts);
+  }
+
+  /*
+   * Never silently present an incomplete catalogue
+   * as if every product had been loaded.
+   */
+  if (error) {
+    throw new Error("The complete product directory could not be loaded.");
+  }
 
   console.log(
     `[PRODUCTS PERF] products query: ${(performance.now() - productsQueryStartedAt).toFixed(1)}ms | products=${products?.length ?? 0}`,
@@ -97,7 +154,12 @@ async function ProductsDirectory({
   const categoryIds = Array.from(
     new Set(
       (products ?? [])
-        .map((product) => product.category_id)
+        .flatMap((product) => [
+          product.category_id,
+          ...(product.product_category_assignments ?? []).map(
+            (assignment) => assignment.category_id,
+          ),
+        ])
         .filter((id): id is string => Boolean(id)),
     ),
   );
@@ -115,12 +177,26 @@ async function ProductsDirectory({
    * Start these lightweight lookups now so they can run while the
    * existing complete product-image pagination continues below.
    */
+  const directorySubcategoryIds = [
+    ...new Set(
+      products.flatMap((product) => [
+        product.subcategory_id,
+        ...(product.product_category_assignments ?? []).map(
+          (assignment) => assignment.subcategory_id,
+        ),
+      ]).filter((id): id is string => Boolean(id)),
+    ),
+  ];
+
   const directoryLookupsPromise = Promise.all([
     categoryIds.length
       ? supabase.from("categories").select("id, name").in("id", categoryIds)
       : Promise.resolve({ data: [], error: null }),
     brandIds.length
       ? supabase.from("brands").select("id, name").in("id", brandIds)
+      : Promise.resolve({ data: [], error: null }),
+    directorySubcategoryIds.length
+      ? supabase.from("subcategories").select("id, name").in("id", directorySubcategoryIds)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -581,7 +657,25 @@ async function ProductsDirectory({
   const [
     { data: directoryCategories, error: directoryCategoriesError },
     { data: directoryBrands, error: directoryBrandsError },
+    {
+      data: directorySubcategories,
+      error: directorySubcategoriesError,
+    },
   ] = await directoryLookupsPromise;
+
+  if (directorySubcategoriesError) {
+    console.error(
+      "Product directory subcategories query error:",
+      directorySubcategoriesError,
+    );
+  }
+
+  const subcategoryNameById = new Map(
+    (directorySubcategories ?? []).map((subcategory) => [
+      String(subcategory.id),
+      subcategory.name,
+    ]),
+  );
 
   console.log(
     `[PRODUCTS PERF] data ready: ${(performance.now() - productsPerfStartedAt).toFixed(1)}ms | products=${products?.length ?? 0} | images=${directoryImages.length} | categories=${directoryCategories?.length ?? 0} | brands=${directoryBrands?.length ?? 0}`,
@@ -882,8 +976,21 @@ async function ProductsDirectory({
                           ].filter(Boolean).join(" ")}
                           data-admin-product-search={[
                             product.name,
+                            product.slug ?? "",
                             category ?? "",
                             brand ?? "",
+                            subcategoryNameById.get(
+                              String(product.subcategory_id ?? ""),
+                            ) ?? "",
+                            ...(product.product_category_assignments ?? [])
+                              .flatMap((assignment) => [
+                                categoryNameById.get(
+                                  String(assignment.category_id),
+                                ) ?? "",
+                                subcategoryNameById.get(
+                                  String(assignment.subcategory_id ?? ""),
+                                ) ?? "",
+                              ]),
                             ...variants.flatMap((variant) => [
                               variant.variant_name ?? "",
                               variant.size ?? "",

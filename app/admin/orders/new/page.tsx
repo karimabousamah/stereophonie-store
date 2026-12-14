@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import type { User } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 
 import AdminShell from "@/components/admin/admin-shell";
@@ -57,6 +56,121 @@ function metadataText(
   return clean(metadata[key]);
 }
 
+
+/*
+ * Fetch every registered account, not just Auth page one. Fail visibly
+ * if the service cannot return a complete list; do not silently truncate.
+ */
+async function loadAllCreateOrderAuthUsers(
+  admin: ReturnType<typeof createAdminClient>,
+) {
+  const allUsers: User[] = [];
+  const pageSize = 1000;
+
+  for (let page = 1; page <= 200; page += 1) {
+    const response = await admin.auth.admin.listUsers({
+      page,
+      perPage: pageSize,
+    });
+
+    if (response.error) {
+      return { data: { users: allUsers }, error: response.error };
+    }
+
+    const batch = response.data?.users ?? [];
+    allUsers.push(...batch);
+
+    if (batch.length < pageSize) {
+      return { data: { users: allUsers }, error: null };
+    }
+  }
+
+  return {
+    data: { users: allUsers },
+    error: new Error("Customer list exceeded the pagination safety limit."),
+  };
+}
+
+/* Keep profile and saved-address lookups complete for later Auth pages. */
+async function loadAllCreateOrderProfiles(
+  admin: ReturnType<typeof createAdminClient>,
+) {
+  const rows: ProfileRow[] = [];
+  const pageSize = 1000;
+
+  for (let page = 0; page < 200; page += 1) {
+    const response = await admin
+      .from("customer_profiles")
+      .select(`
+        user_id,
+        first_name,
+        last_name,
+        phone_country_code,
+        phone_number
+      `)
+      .order("user_id", { ascending: true })
+      .range(page * pageSize, (page + 1) * pageSize - 1);
+
+    if (response.error) {
+      return { data: rows, error: response.error };
+    }
+
+    const batch = (response.data ?? []) as ProfileRow[];
+    rows.push(...batch);
+    if (batch.length < pageSize) return { data: rows, error: null };
+  }
+
+  return {
+    data: rows,
+    error: new Error("Customer profiles exceeded the pagination safety limit."),
+  };
+}
+
+async function loadAllCreateOrderAddresses(
+  admin: ReturnType<typeof createAdminClient>,
+) {
+  const rows: AddressRow[] = [];
+  const pageSize = 1000;
+
+  for (let page = 0; page < 200; page += 1) {
+    const response = await admin
+      .from("customer_addresses")
+      .select(`
+        id,
+        user_id,
+        label,
+        country,
+        city,
+        area,
+        address_line,
+        building,
+        floor,
+        apartment,
+        landmark,
+        delivery_instructions,
+        is_default,
+        created_at
+      `)
+      .order("is_default", { ascending: false })
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(page * pageSize, (page + 1) * pageSize - 1);
+
+    if (response.error) {
+      return { data: rows, error: response.error };
+    }
+
+    const batch = (response.data ?? []) as AddressRow[];
+    rows.push(...batch);
+    if (batch.length < pageSize) return { data: rows, error: null };
+  }
+
+  return {
+    data: rows,
+    error: new Error("Customer addresses exceeded the pagination safety limit."),
+  };
+}
+
 export default async function AdminCreateOrderPage() {
   const supabase = await createClient();
 
@@ -95,51 +209,22 @@ export default async function AdminCreateOrderPage() {
     addressesResult,
     productsResult,
   ] = await Promise.all([
-    admin.auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    }),
+    loadAllCreateOrderAuthUsers(admin),
 
     admin
       .from("admin_users")
       .select("user_id, is_active"),
 
-    admin
-      .from("customer_profiles")
-      .select(`
-        user_id,
-        first_name,
-        last_name,
-        phone_country_code,
-        phone_number
-      `),
+    loadAllCreateOrderProfiles(admin),
 
-    admin
-      .from("customer_addresses")
-      .select(`
-        id,
-        user_id,
-        label,
-        country,
-        city,
-        area,
-        address_line,
-        building,
-        floor,
-        apartment,
-        landmark,
-        delivery_instructions,
-        is_default,
-        created_at
-      `)
-      .order("is_default", {
-        ascending: false,
-      })
-      .order("created_at", {
-        ascending: true,
-      }),
+    loadAllCreateOrderAddresses(admin),
 
-    admin
+    (async () => {
+      // Query every published product in stable, 1000-row batches.
+      // Keep the existing variant/stock eligibility filtering below unchanged.
+      const pageSize = 1000;
+      const first = await (
+        admin
       .from("products")
       .select(`
         id,
@@ -161,9 +246,50 @@ export default async function AdminCreateOrderPage() {
         )
       `)
       .eq("status", "published")
-      .order("name", {
-        ascending: true,
-      }),
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+      )
+        .order("id", { ascending: true })
+        .range(0, pageSize - 1);
+      if (first.error || !first.data || first.data.length < pageSize) return first;
+
+      const allRows = [...first.data];
+      for (let pageNumber = 1; ; pageNumber += 1) {
+        const response = await (
+          admin
+      .from("products")
+      .select(`
+        id,
+        name,
+        slug,
+        status,
+        availability,
+        product_variants (
+          id,
+          variant_name,
+          size,
+          display_position,
+          sku,
+          barcode,
+          regular_price,
+          sale_price,
+          stock_quantity,
+          availability_status
+        )
+      `)
+      .eq("status", "published")
+      .order("published_at", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false })
+        )
+          .order("id", { ascending: true })
+          .range(pageNumber * pageSize, (pageNumber + 1) * pageSize - 1);
+        if (response.error) return response;
+        allRows.push(...(response.data ?? []));
+        if ((response.data?.length ?? 0) < pageSize) {
+          return { ...response, data: allRows };
+        }
+      }
+    })(),
   ]);
 
   const adminUserIds =
@@ -211,6 +337,15 @@ export default async function AdminCreateOrderPage() {
       existing,
     );
   }
+
+  // ST CREATE ORDER V18: AUTH ACCOUNT CREATION ORDER
+  // Use signup time, not profile edits, account logins or alphabetic order.
+  const customerCreatedAt = new Map(
+    (usersResult.data?.users ?? []).map((user) => [
+      user.id,
+      Date.parse(user.created_at ?? "") || 0,
+    ]),
+  );
 
   const customers:
     AdminCreateOrderCustomer[] =
@@ -356,13 +491,12 @@ export default async function AdminCreateOrderPage() {
             ),
         };
       })
-      .sort((first, second) =>
-        `${first.firstName} ${first.lastName}`
-          .trim()
-          .localeCompare(
-            `${second.firstName} ${second.lastName}`.trim(),
-          ),
-      );
+      .sort((first, second) => {
+        const firstSignup = customerCreatedAt.get(first.id) ?? 0;
+        const secondSignup = customerCreatedAt.get(second.id) ?? 0;
+        // Newest accounts first; ID breaks ties deterministically.
+        return secondSignup - firstSignup || second.id.localeCompare(first.id);
+      });
 
   const products:
     AdminCreateOrderProduct[] =
@@ -524,15 +658,8 @@ export default async function AdminCreateOrderPage() {
       pageTitle="Create order"
       pageDescription="Create an order on behalf of an existing customer or enter a guest customer manually."
     >
-      <main className="st-admin-order-create-page">
+      <main className="st-admin-order-create-page st-admin-fluid-workspace">
         <div className="st-admin-order-create-page__inner">
-          <div className="st-admin-order-create-page__back">
-            <Link href="/admin/orders">
-              <ArrowLeft aria-hidden="true" />
-              <span>Orders</span>
-            </Link>
-          </div>
-
           <OrderCreateManager
             customers={customers}
             products={products}

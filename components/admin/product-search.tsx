@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  createAdminProductMatcher,
+} from "@/lib/admin-product-search";
+
+
 import { Camera, Search, X } from "lucide-react";
 
 import {
@@ -262,6 +267,9 @@ export default function ProductSearch({
 
     let visible = 0;
 
+    const matchesProductSearch =
+      createAdminProductMatcher(normalizedQuery);
+
     cards.forEach((card) => {
       const searchable =
         card.dataset.adminProductSearch?.toLocaleLowerCase() ?? "";
@@ -270,7 +278,7 @@ export default function ProductSearch({
       const productAvailability = card.dataset.adminProductAvailability ?? "";
 
       const matchesQuery =
-        !normalizedQuery || searchable.includes(normalizedQuery);
+        matchesProductSearch(searchable);
 
       const productOutOfStock = card.dataset.adminProductOutOfStock === "true";
 

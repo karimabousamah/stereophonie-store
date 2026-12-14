@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useRef,
@@ -102,6 +103,30 @@ export default function AdminNotificationsButton() {
 
   const [open, setOpen] = useState(false);
 
+  // ADMIN V91 INTERACTION REFINEMENTS
+  const [exitingNotifications, setExitingNotifications] =
+    useState<AdminNotification[] | null>(null);
+
+  const clearAnimationTimer =
+    useRef<number | null>(null);
+
+  const clearing = exitingNotifications !== null;
+
+  // ADMIN V91.1 STATIONARY NOTIFICATIONS
+  const notificationBodyRef =
+    useRef<HTMLDivElement>(null);
+
+  const [readBodyHeight, setReadBodyHeight] =
+    useState<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (clearAnimationTimer.current !== null) {
+        window.clearTimeout(clearAnimationTimer.current);
+      }
+    };
+  }, []);
+
   const [loading, setLoading] =
     useState(true);
 
@@ -157,6 +182,53 @@ export default function AdminNotificationsButton() {
     }
   }, []);
 
+  // ADMIN V92: synchronize browser read state with
+  // the Notifications directory without changing popup motion.
+  useEffect(() => {
+    function syncSeen(event: Event) {
+      if (
+        event instanceof StorageEvent &&
+        event.key !== storageKey &&
+        event.key !== null
+      ) return;
+
+      try {
+        const parsed = (
+          event instanceof CustomEvent
+            ? event.detail
+            : JSON.parse(
+                window.localStorage.getItem(storageKey) || "{}"
+              )
+        ) as Partial<Record<NotificationCategory, string[]>>;
+
+        setSeenIds({
+          pendingOrders: Array.isArray(parsed.pendingOrders)
+            ? parsed.pendingOrders : [],
+          draftProducts: Array.isArray(parsed.draftProducts)
+            ? parsed.draftProducts : [],
+          lowStockVariants: Array.isArray(parsed.lowStockVariants)
+            ? parsed.lowStockVariants : [],
+          pendingStockAlerts: Array.isArray(parsed.pendingStockAlerts)
+            ? parsed.pendingStockAlerts : [],
+        });
+      } catch {
+        // Ignore invalid or unavailable browser storage.
+      }
+    }
+
+    window.addEventListener(
+      "st-admin-notifications-seen-change", syncSeen
+    );
+    window.addEventListener("storage", syncSeen);
+
+    return () => {
+      window.removeEventListener(
+        "st-admin-notifications-seen-change", syncSeen
+      );
+      window.removeEventListener("storage", syncSeen);
+    };
+  }, []);
+
   function persistSeenIds(
     next: Record<
       NotificationCategory,
@@ -173,6 +245,13 @@ export default function AdminNotificationsButton() {
     } catch {
       // Browser privacy settings may block storage.
     }
+
+    window.dispatchEvent(
+      new CustomEvent(
+        "st-admin-notifications-seen-change",
+        { detail: next }
+      )
+    );
   }
 
   function markNotificationSeen(
@@ -204,6 +283,16 @@ export default function AdminNotificationsButton() {
 
   const loadNotifications =
     useCallback(async () => {
+      // A fresh panel load restores its natural height.
+      // Read status has already been persisted independently.
+      if (clearAnimationTimer.current !== null) {
+        window.clearTimeout(clearAnimationTimer.current);
+        clearAnimationTimer.current = null;
+      }
+
+      setExitingNotifications(null);
+      setReadBodyHeight(null);
+
       setLoading(true);
       setError("");
 
@@ -327,6 +416,68 @@ export default function AdminNotificationsButton() {
   const total =
     unseenNotifications.length;
 
+  // Keep the previous rows mounted only for their exit animation.
+  // The actual unread state remains independent.
+  const displayedNotifications =
+    exitingNotifications ?? unseenNotifications;
+
+  const displayedTotal =
+    displayedNotifications.length;
+
+  // ST ADMIN V2 NOTIFICATIONS MARK ALL AS READ V1
+  function markAllNotificationsSeen() {
+    if (
+      clearAnimationTimer.current !== null ||
+      unseenNotifications.length === 0
+    ) {
+      return;
+    }
+
+    const next = {
+      pendingOrders: new Set(seenIds.pendingOrders),
+      draftProducts: new Set(seenIds.draftProducts),
+      lowStockVariants: new Set(seenIds.lowStockVariants),
+      pendingStockAlerts: new Set(seenIds.pendingStockAlerts),
+    };
+
+    for (const notification of unseenNotifications) {
+      next[notification.category].add(notification.sourceId);
+    }
+
+    // Preserve the exact content height before replacing
+    // the unread list with the empty state.
+    const currentHeight =
+      notificationBodyRef.current?.offsetHeight;
+
+    if (currentHeight && currentHeight > 0) {
+      setReadBodyHeight(currentHeight);
+    }
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (!reducedMotion) {
+      setExitingNotifications([...unseenNotifications]);
+    }
+
+    // Persist immediately. Animation must never delay
+    // or prevent the actual mark-as-read operation.
+    persistSeenIds({
+      pendingOrders: Array.from(next.pendingOrders),
+      draftProducts: Array.from(next.draftProducts),
+      lowStockVariants: Array.from(next.lowStockVariants),
+      pendingStockAlerts: Array.from(next.pendingStockAlerts),
+    });
+
+    if (!reducedMotion) {
+      clearAnimationTimer.current = window.setTimeout(() => {
+        setExitingNotifications(null);
+        clearAnimationTimer.current = null;
+      }, 450);
+    }
+  }
+
   return (
     <div
       ref={containerRef}
@@ -350,11 +501,13 @@ export default function AdminNotificationsButton() {
       >
         <Bell className="st-admin-v2-notifications-bell h-[18px] w-[18px]" />
 
-        {!loading && total > 0 ? (
-          <span className="st-admin-v2-notifications-badge absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#080808] bg-amber-400 px-1 text-[9px] font-bold leading-none text-black">
-            {total > 99
+        {!loading && displayedTotal > 0 ? (
+          <span
+            data-v91-clearing={clearing && total === 0}
+            className="st-admin-v2-notifications-badge absolute -right-1.5 -top-1.5 flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-[#080808] bg-amber-400 px-1 text-[9px] font-bold leading-none text-black">
+            {displayedTotal > 99
               ? "99+"
-              : total}
+              : displayedTotal}
           </span>
         ) : null}
       </button>
@@ -362,6 +515,14 @@ export default function AdminNotificationsButton() {
       <div
         role="dialog"
         aria-label="Admin notifications"
+        data-v91-stable-height={readBodyHeight !== null}
+        style={
+          readBodyHeight === null
+            ? undefined
+            : ({
+                "--st-v91-read-body-height": `${readBodyHeight}px`,
+              } as CSSProperties)
+        }
         className={`st-admin-v2-notifications-panel absolute right-0 top-[calc(100%+14px)] z-50 w-[min(410px,calc(100vw-32px))] origin-top-right border border-white/10 bg-[#101010] shadow-[0_30px_100px_rgba(0,0,0,0.65)] transition duration-200 ${
           open
             ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
@@ -389,7 +550,7 @@ export default function AdminNotificationsButton() {
               onClick={() =>
                 void loadNotifications()
               }
-              disabled={loading}
+              disabled={loading || clearing}
               aria-label="Refresh notifications"
               title="Refresh notifications"
               className="flex h-9 w-9 items-center justify-center border border-white/10 text-white/45 transition hover:border-white/25 hover:text-white disabled:cursor-wait disabled:opacity-40"
@@ -454,8 +615,11 @@ export default function AdminNotificationsButton() {
               </button>
             </div>
           </div>
-        ) : total === 0 ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center px-6 text-center">
+        ) : displayedTotal === 0 ? (
+          <div
+            data-v91-notification-body="true"
+            className="st-admin-v91-notifications-empty flex min-h-[220px] flex-col items-center justify-center px-6 text-center"
+          >
             <div className="flex h-12 w-12 items-center justify-center border border-emerald-400/20 bg-emerald-400/[0.06]">
               <CheckCircle2 className="h-5 w-5 text-emerald-300" />
             </div>
@@ -472,21 +636,49 @@ export default function AdminNotificationsButton() {
             </p>
           </div>
         ) : (
-          <div className="max-h-[470px] overflow-y-auto">
-            <div className="border-b border-white/[0.07] px-5 py-4">
-              <p className="text-xs text-white/45">
-                <span className="font-semibold text-white">
-                  {total}
-                </span>{" "}
-                {total === 1
-                  ? "item requires"
-                  : "items require"}{" "}
-                attention
+          <div
+            ref={notificationBodyRef}
+            data-v91-notification-body="true"
+            data-v91-body-clearing={clearing}
+            className="max-h-[470px] overflow-y-auto"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
+              <p className="text-xs text-white/45" aria-live="polite">
+                {clearing ? (
+                  "Marked as read"
+                ) : (
+                  <>
+                    <span className="font-semibold text-white">
+                      {total}
+                    </span>{" "}
+                    {total === 1
+                      ? "item requires"
+                      : "items require"}{" "}
+                    attention
+                  </>
+                )}
               </p>
+
+              <button
+                type="button"
+                onClick={markAllNotificationsSeen}
+                disabled={clearing}
+                data-v91-clearing={clearing}
+                aria-label="Mark all notifications as read"
+                className="st-admin-v2-notifications-mark-all"
+              >
+                <CheckCircle2 aria-hidden="true" />
+                <span>{clearing ? "Marked as read" : "Mark all as read"}</span>
+              </button>
             </div>
 
-            <div className="divide-y divide-white/[0.07]">
-              {unseenNotifications.map(
+            <div
+              className="st-admin-v91-notifications-list"
+              data-v91-clearing={clearing}
+              aria-hidden={clearing || undefined}
+            >
+              <div className="st-admin-v91-notifications-list-inner divide-y divide-white/[0.07]">
+              {displayedNotifications.map(
                 (notification) => {
                   const Icon =
                     getNotificationIcon(
@@ -499,7 +691,13 @@ export default function AdminNotificationsButton() {
                       href={
                         notification.href
                       }
-                      onClick={() => {
+                      tabIndex={clearing ? -1 : undefined}
+                      onClick={(event) => {
+                        if (clearing) {
+                          event.preventDefault();
+                          return;
+                        }
+
                         markNotificationSeen(
                           notification,
                         );
@@ -552,6 +750,7 @@ export default function AdminNotificationsButton() {
                   );
                 },
               )}
+              </div>
             </div>
           </div>
         )}

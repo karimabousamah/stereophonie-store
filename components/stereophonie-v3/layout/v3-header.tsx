@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
+import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter } from "react-icons/fa6";
 import { usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import type { MouseEvent as ReactMouseEvent } from "react";
@@ -16,6 +16,7 @@ import {
 import { useCart } from "@/components/cart/cart-provider";
 import { useWishlist } from "@/components/wishlist/wishlist-provider";
 import { useStoreSettings } from "@/components/storefront/store-settings-provider";
+import { socialProfileUrl } from "@/lib/store-settings-options";
 import { useHeaderNavigation } from "@/components/storefront/header-navigation-provider";
 import V3HeaderCartPanel from "@/components/stereophonie-v3/layout/v3-header-cart-panel";
 import V3HeaderSearchPanel from "@/components/stereophonie-v3/layout/v3-header-search-panel";
@@ -113,14 +114,15 @@ function storefrontCategoryHref(
 }
 
 export function V3Header() {
-  const { instagramHandle } = useStoreSettings();
+  const {
+    instagramHandle, tiktokHandle, facebookHandle, xHandle,
+  } = useStoreSettings();
   const { categories: initialHeaderCategories } = useHeaderNavigation();
 
-  const instagramUsername = instagramHandle.replace(/^@/, "").trim();
-
-  const instagramHref = instagramUsername
-    ? `https://www.instagram.com/${instagramUsername}`
-    : "https://www.instagram.com/stereophoniestore";
+  const instagramHref = socialProfileUrl("instagram", instagramHandle);
+  const tiktokHref = socialProfileUrl("tiktok", tiktokHandle);
+  const facebookHref = socialProfileUrl("facebook", facebookHandle);
+  const xHref = socialProfileUrl("x", xHandle);
 
   const pathname = usePathname();
 
@@ -1223,7 +1225,7 @@ export function V3Header() {
                 className="st3-header__socials"
                 aria-label="Stereophonie social media"
               >
-                <a
+                {instagramHref && (<a
                   href={instagramHref}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1231,27 +1233,39 @@ export function V3Header() {
                   title="Instagram"
                 >
                   <FaInstagram />
-                </a>
+                </a>)}
 
-                <a
-                  href="https://www.tiktok.com/@stereophoniestore?_r=1&_t=ZS-98jTbFPraRc"
+                {tiktokHref && (<a
+                  href={tiktokHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="TikTok"
                   title="TikTok"
                 >
                   <FaTiktok />
-                </a>
+                </a>)}
 
-                <a
-                  href="https://www.facebook.com/stereophoniestore"
+                {facebookHref && (<a
+                  href={facebookHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Facebook"
                   title="Facebook"
                 >
                   <FaFacebookF />
+                </a>)}
+
+              {xHref && (
+                <a
+                  href={xHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="X (Twitter)"
+                  title="X (Twitter)"
+                >
+                  <FaXTwitter />
                 </a>
+              )}
               </div>
             </div>
           </div>

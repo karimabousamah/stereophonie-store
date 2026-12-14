@@ -130,6 +130,7 @@ export async function GET() {
           total,
           created_at
         `,
+        { count: "exact" },
       )
       .eq("status", "pending")
       .order("created_at", {
@@ -144,6 +145,7 @@ export async function GET() {
           name,
           created_at
         `,
+        { count: "exact" },
       )
       .eq("status", "draft")
       .order("created_at", {
@@ -161,6 +163,7 @@ export async function GET() {
           stock_quantity,
           availability_status
         `,
+        { count: "exact" },
       )
       .in(
         "availability_status",
@@ -180,6 +183,7 @@ export async function GET() {
           email,
           requested_at
         `,
+        { count: "exact" },
       )
       .eq("status", "pending")
       .order("requested_at", {
@@ -477,6 +481,13 @@ export async function GET() {
       success: true,
 
       counts,
+
+      operationalCounts: {
+        pendingOrders: pendingOrdersResult.count,
+        draftProducts: draftProductsResult.count,
+        lowStockVariants: lowStockVariantsResult.count,
+        pendingStockAlerts: pendingStockAlertsResult.count,
+      },
 
       itemIds,
 

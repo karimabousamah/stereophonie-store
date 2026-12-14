@@ -1,19 +1,9 @@
 "use client";
 
-import {
-  Bell,
-  BellOff,
-  CheckCircle2,
-  Clock3,
-  Mail,
-  MapPin,
-  Search,
-  ShoppingBag,
-  UserCheck,
-  Users,
-} from "lucide-react";
-import { useMemo, useState } from "react";
-
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowUpRight, Check, Search, ShieldCheck, Users, X } from "lucide-react";
+import ProductActionNotice from "@/components/admin/products/product-action-notice";
 import AdminAccessControl from "./admin-access-control";
 
 export type AdminCustomer = {
@@ -32,489 +22,393 @@ export type AdminCustomer = {
   addressCount: number;
   defaultAddress: string | null;
   stockNotificationsEnabled: boolean;
-
-  /*
-   * Administrative access.
-   */
   isAdmin: boolean;
   adminRole: string | null;
   isCurrentUser: boolean;
 };
 
-type CustomersClientProps = {
+type CustomerFilter = "all" | "ordered" | "registered" | "unconfirmed";
+type Props = {
   customers: AdminCustomer[];
   dataError?: string | null;
+  activityCutoff: string;
 };
+type Notice = { kind: "success" | "error"; text: string };
 
-type CustomerFilter =
-  "all" | "ordered" | "recent" | "unconfirmed" | "stock-disabled";
+const filters: { key: CustomerFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "ordered", label: "With orders" },
+  { key: "registered", label: "Registered" },
+  { key: "unconfirmed", label: "Unverified" },
+];
 
-function formatCurrency(value: number) {
+function money(value: number) {
   return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-  }).format(value);
+    style: "currency", currency: "USD",
+  }).format(Number.isFinite(value) ? value : 0);
 }
 
-function formatDate(value: string | null) {
-  if (!value) {
-    return "Never";
-  }
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Unknown";
-  }
-
-  return new Intl.DateTimeFormat("en", {
-    dateStyle: "medium",
-  }).format(date);
+function shortDate(value: string | null) {
+  if (!value) return "Never";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "Unavailable";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  }).format(parsed);
 }
 
-function getInitials(firstName: string, lastName: string, email: string) {
-  const firstInitial = firstName.trim().charAt(0);
-
-  const lastInitial = lastName.trim().charAt(0);
-
-  const combined = `${firstInitial}${lastInitial}`.trim().toUpperCase();
-
-  if (combined) {
-    return combined;
-  }
-
-  return email.trim().charAt(0).toUpperCase();
+function displayName(customer: AdminCustomer) {
+  return [customer.firstName, customer.lastName].filter(Boolean).join(" ").trim()
+    || customer.email.split("@")[0] || "Customer";
 }
 
-function signedInRecently(value: string | null) {
-  if (!value) {
-    return false;
-  }
-
-  const timestamp = new Date(value).getTime();
-
-  if (Number.isNaN(timestamp)) {
-    return false;
-  }
-
-  const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-
-  return Date.now() - timestamp <= thirtyDays;
+function initials(customer: AdminCustomer) {
+  const first = customer.firstName.trim().charAt(0);
+  const last = customer.lastName.trim().charAt(0);
+  return (first + last).toUpperCase() || customer.email.charAt(0).toUpperCase() || "?";
 }
 
-export default function CustomersClient({
-  customers,
-  dataError,
-}: CustomersClientProps) {
+function isRecent(customer: AdminCustomer, cutoff: string) {
+  if (!customer.lastSignInAt) return false;
+  const timestamp = Date.parse(customer.lastSignInAt);
+  return Number.isFinite(timestamp) && timestamp >= Date.parse(cutoff);
+}
+
+export default function CustomersClient({ customers, dataError, activityCutoff }: Props) {
   const [query, setQuery] = useState("");
-
   const [filter, setFilter] = useState<CustomerFilter>("all");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [closingId, setClosingId] = useState<string | null>(null);
+  const [modalEntered, setModalEntered] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
+  const [portalReady, setPortalReady] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [showLoadError, setShowLoadError] = useState(Boolean(dataError));
 
-  const normalizedQuery = query.trim().toLowerCase();
+  useEffect(() => setPortalReady(true), []);
 
-  const filteredCustomers = useMemo(() => {
-    return customers.filter((customer) => {
-      const searchableText = [
-        customer.firstName,
-        customer.lastName,
-        customer.email,
-        customer.phone,
-        customer.defaultAddress ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      const matchesQuery =
-        !normalizedQuery || searchableText.includes(normalizedQuery);
-
-      if (!matchesQuery) {
-        return false;
-      }
-
-      if (filter === "ordered") {
-        return customer.orderCount > 0;
-      }
-
-      if (filter === "recent") {
-        return signedInRecently(customer.lastSignInAt);
-      }
-
-      if (filter === "unconfirmed") {
-        return !customer.emailConfirmed;
-      }
-
-      if (filter === "stock-disabled") {
-        return !customer.stockNotificationsEnabled;
-      }
-
-      return true;
+  // Give the entering dialog a painted first frame before transitioning in.
+  // This avoids the popup appearing instantly on a cold React render.
+  useEffect(() => {
+    if (!selectedId || closingId) return;
+    setModalEntered(false);
+    let secondFrame = 0;
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => setModalEntered(true));
     });
-  }, [customers, filter, normalizedQuery]);
+    return () => {
+      window.cancelAnimationFrame(firstFrame);
+      window.cancelAnimationFrame(secondFrame);
+    };
+  }, [selectedId, closingId]);
 
-  const totalOrderValue = customers.reduce(
-    (total, customer) => total + customer.totalOrderValue,
-    0,
+  // Retain the portal during exit animation; never freeze or resize the document.
+  const closeCustomer = () => {
+    if (!selectedId || closingRef.current) return;
+    closingRef.current = true;
+    setClosingId(selectedId);
+    setModalEntered(false);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    closeTimerRef.current = window.setTimeout(() => {
+      setSelectedId(null);
+      setClosingId(null);
+      closingRef.current = false;
+      closeTimerRef.current = null;
+    }, reduceMotion ? 0 : 240);
+  };
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+  }, []);
+
+  const selected = useMemo(
+    () => customers.find((item) => item.id === selectedId) ?? null,
+    [customers, selectedId],
   );
 
-  const customersWithOrders = customers.filter(
-    (customer) => customer.orderCount > 0,
-  ).length;
+  const counts = useMemo(() => ({
+    all: customers.length,
+    ordered: customers.filter((item) => item.orderCount > 0).length,
+    // Registered separates accounts with confirmed registration email.
+    registered: customers.filter((item) => item.emailConfirmed).length,
+    unconfirmed: customers.filter((item) => !item.emailConfirmed).length,
+  }), [customers]);
 
-  const recentCustomers = customers.filter((customer) =>
-    signedInRecently(customer.lastSignInAt),
-  ).length;
+  const filtered = useMemo(() => {
+    const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+    return customers.filter((item) => {
+      if (filter === "ordered" && item.orderCount === 0) return false;
+      if (filter === "registered" && !item.emailConfirmed) return false;
+      if (filter === "unconfirmed" && item.emailConfirmed) return false;
+      if (!words.length) return true;
+      const content = [item.firstName, item.lastName, displayName(item),
+        item.email, item.phone, item.defaultAddress ?? "",
+        item.emailConfirmed ? "verified confirmed" : "unverified unconfirmed",
+        item.isAdmin ? "administrator admin" : "customer",
+      ].join(" ").toLocaleLowerCase();
+      return words.every((word) => content.includes(word));
+    });
+  }, [customers, activityCutoff, filter, query]);
 
-  const confirmedCustomers = customers.filter(
-    (customer) => customer.emailConfirmed,
-  ).length;
+  const totalValue = useMemo(
+    () => customers.reduce((sum, customer) => sum + customer.totalOrderValue, 0),
+    [customers],
+  );
+
+  useEffect(() => {
+    if (!selected) return;
+    const prior = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const modal = document.getElementById("st-customers-v2-dialog");
+    const closeButton = document.getElementById("st-customers-v2-close");
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { event.preventDefault(); closeCustomer(); return; }
+      if (event.key === "Tab" && modal) {
+        const focusable = Array.from(modal.querySelectorAll<HTMLElement>(
+          'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',
+        )).filter((node) => node.getClientRects().length > 0);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
+      }
+      if (["PageDown", "PageUp", "Home", "End", " ", "ArrowDown", "ArrowUp"].includes(event.key)
+        && event.target instanceof Node && modal && !modal.contains(event.target)) event.preventDefault();
+    };
+    const preventBackgroundScroll = (event: WheelEvent | TouchEvent) => {
+      const scrollContent = modal?.querySelector(".st-customers-v2__dialog-content");
+      if ((!scrollContent || !(event.target instanceof Node) || !scrollContent.contains(event.target))
+        && event.cancelable) event.preventDefault();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("wheel", preventBackgroundScroll, { passive: false, capture: true });
+    document.addEventListener("touchmove", preventBackgroundScroll, { passive: false, capture: true });
+    closeButton?.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("wheel", preventBackgroundScroll, true);
+      document.removeEventListener("touchmove", preventBackgroundScroll, true);
+      prior?.focus({ preventScroll: true });
+    };
+  }, [selected, selectedId]);
+
+  const stats = [
+    { label: "Registered customers", value: String(customers.length), hint: "Customer accounts" },
+    { label: "Customers with orders", value: String(counts.ordered), hint: "Placed at least one order" },
+    { label: "Verified accounts", value: String(customers.length - counts.unconfirmed), hint: "Confirmed email addresses" },
+    { label: "Order value", value: money(totalValue), hint: "Non-cancelled orders" },
+  ];
+  const clearFilters = () => { setQuery(""); setFilter("all"); };
+  const hasActiveFilters = Boolean(query.trim()) || filter !== "all";
+
+  const customerRows = useMemo(() => filtered.map((customer) => (
+                <tr key={customer.id} tabIndex={0} aria-label={`View ${displayName(customer)} details`}
+                  onClick={() => setSelectedId(customer.id)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault(); setSelectedId(customer.id);
+                    }
+                  }}>
+                  <td data-label="Customer">
+                    <div className="st-customers-v2__identity">
+                      <span className="st-customers-v2__avatar" aria-hidden="true">{initials(customer)}</span>
+                      <div className="st-customers-v2__identity-text">
+                        <strong>{displayName(customer)}</strong>
+                        <div className="st-customers-v2__identity-meta">
+                          <span className={`st-customers-v2__pill ${customer.emailConfirmed ? "is-verified" : "is-unverified"}`}>
+                            {customer.emailConfirmed ? "Verified" : "Unverified"}
+                          </span>
+                          {customer.isAdmin ? <span className="st-customers-v2__pill is-admin"><ShieldCheck aria-hidden="true" />Admin</span> : null}
+                        </div>
+                        <small>Joined {shortDate(customer.createdAt)}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td data-label="Contact">
+                    <div className="st-customers-v2__stack">
+                      <a href={`mailto:${customer.email}`} title={customer.email}
+                        onClick={(event) => event.stopPropagation()}>{customer.email}</a>
+                      {customer.phone ? <a href={`tel:${customer.phone.replace(/[^\d+]/g, "")}`}
+                        onClick={(event) => event.stopPropagation()}>{customer.phone}</a>
+                        : <small>No phone number</small>}
+                    </div>
+                  </td>
+                  <td data-label="Orders"><div className="st-customers-v2__stack">
+                    <strong>{customer.orderCount}</strong>
+                    <small>{customer.activeOrderCount > 0
+                      ? `${customer.activeOrderCount} active` : "No active orders"}</small>
+                  </div></td>
+                  <td data-label="Total spent"><strong className="st-customers-v2__money">{money(customer.totalOrderValue)}</strong></td>
+                  <td data-label="Last activity"><div className="st-customers-v2__stack">
+                    <span>{shortDate(customer.lastSignInAt)}</span>
+                    <small>{isRecent(customer, activityCutoff) ? "Active within 30 days" : "No recent sign-in"}</small>
+                  </div></td>
+                  <td data-label="Stock emails"><span className={`st-customers-v2__pill ${customer.stockNotificationsEnabled ? "is-verified" : "is-muted"}`}>
+                    {customer.stockNotificationsEnabled ? "Enabled" : "Disabled"}
+                  </span></td>
+                  <td data-label="Actions"><button type="button" className="st-customers-v2__view"
+                    onClick={(event) => { event.stopPropagation(); setSelectedId(customer.id); }}>
+                    <span>View</span><ArrowUpRight aria-hidden="true" />
+                  </button></td>
+                </tr>
+  )), [filtered, activityCutoff]);
 
   return (
-    <div className="px-5 py-5 sm:px-7 sm:py-7">
-      <div className="mx-auto max-w-[1540px]">
-        <header className="border-b border-white/10 pb-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/35">
-            Customer management
-          </p>
+    <main className="st-customers-v2" id="st-admin-customers-v2">
+      <div className="st-customers-v2__inner">
+        {notice ? <ProductActionNotice
+          key={`customers-${notice.kind}-${notice.text}`}
+          variant={notice.kind}
+          title={notice.kind === "success" ? "Customer access updated" : "Customer access update failed"}
+          message={notice.text}
+          onDismiss={() => setNotice(null)}
+        /> : null}
+        {dataError && showLoadError ? <ProductActionNotice
+          variant="error" title="Customer information incomplete"
+          message={dataError} onDismiss={() => setShowLoadError(false)}
+        /> : null}
 
-          <h1 className="mt-3 text-2xl font-semibold uppercase tracking-[-0.045em] sm:text-4xl">
-            Customers
-          </h1>
-
-          <p className="mt-5 max-w-2xl text-base leading-7 text-white/45">
-            Review registered customer accounts, contact information, saved
-            addresses, order activity, and stock-email preferences.
-          </p>
-        </header>
-
-        <section className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-[20px] border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
-                  Registered
-                </p>
-
-                <p className="mt-3 text-2xl font-semibold">
-                  {customers.length}
-                </p>
-
-                <p className="mt-2 text-sm text-white/35">Customer accounts</p>
-              </div>
-
-              <Users className="h-5 w-5 text-white/30" />
-            </div>
-          </div>
-
-          <div className="rounded-[20px] border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
-                  Confirmed
-                </p>
-
-                <p className="mt-3 text-2xl font-semibold">
-                  {confirmedCustomers}
-                </p>
-
-                <p className="mt-2 text-sm text-white/35">Verified emails</p>
-              </div>
-
-              <UserCheck className="h-5 w-5 text-white/30" />
-            </div>
-          </div>
-
-          <div className="rounded-[20px] border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
-                  Purchased
-                </p>
-
-                <p className="mt-3 text-2xl font-semibold">
-                  {customersWithOrders}
-                </p>
-
-                <p className="mt-2 text-sm text-white/35">
-                  Customers with orders
-                </p>
-              </div>
-
-              <ShoppingBag className="h-5 w-5 text-white/30" />
-            </div>
-          </div>
-
-          <div className="rounded-[20px] border border-white/10 bg-[#0d0d0d] p-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30">
-                  Order value
-                </p>
-
-                <p className="mt-3 text-2xl font-semibold">
-                  {formatCurrency(totalOrderValue)}
-                </p>
-
-                <p className="mt-2 text-sm text-white/35">
-                  Non-cancelled orders
-                </p>
-              </div>
-
-              <CheckCircle2 className="h-5 w-5 text-white/30" />
-            </div>
-          </div>
+        <section className="st-customers-v2__stats" aria-label="Customer overview">
+          {stats.map((stat) => (
+            <article className="st-customers-v2__stat" key={stat.label}>
+              <span className="st-customers-v2__stat-label">{stat.label}</span>
+              <strong className="st-customers-v2__stat-number">{stat.value}</strong>
+              <span className="st-customers-v2__stat-hint">{stat.hint}</span>
+            </article>
+          ))}
         </section>
 
-        <section className="mt-5 overflow-hidden rounded-[18px] border border-white/10 bg-[#0d0d0d]">
-          <div className="grid gap-4 border-b border-white/10 p-5 lg:grid-cols-[minmax(0,1fr)_240px_auto] lg:items-center">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-white/25" />
-
+        <section className="st-customers-v2__directory" aria-label="Customer directory">
+          <div className="st-customers-v2__toolbar">
+            <div className="st-customers-v2__search">
+              <Search aria-hidden="true" className="st-customers-v2__search-icon" />
               <input
-                type="search"
-                value={query}
+                type="text" value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name, email, phone or address"
-                className="min-h-11 w-full rounded-xl border border-white/10 bg-black pl-11 pr-4 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-white/35"
+                placeholder="Search customers by name, email, phone or address"
+                aria-label="Search customers" autoComplete="off"
               />
+              {query ? <button type="button" className="st-customers-v2__search-clear"
+                aria-label="Clear search" title="Clear search" onClick={() => setQuery("")}>
+                <X aria-hidden="true" />
+              </button> : null}
             </div>
-
-            <select
-              value={filter}
-              onChange={(event) =>
-                setFilter(event.target.value as CustomerFilter)
-              }
-              className="min-h-11 w-full rounded-xl border border-white/10 bg-black px-4 text-sm text-white outline-none transition focus:border-white/35"
-            >
-              <option value="all">All customers</option>
-
-              <option value="ordered">Customers with orders</option>
-
-              <option value="recent">Active in last 30 days</option>
-
-              <option value="unconfirmed">Unconfirmed emails</option>
-
-              <option value="stock-disabled">Stock emails disabled</option>
-            </select>
-
-            <div className="flex min-h-11 items-center justify-center border border-white/10 px-5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
-              {filteredCustomers.length} shown
+            <div className="st-customers-v2__filter" role="group" aria-label="Filter customers">
+              {filters.map(({ key, label }) => <button
+                type="button" key={key} onClick={() => setFilter(key)}
+                className={filter === key ? "is-active" : ""}
+                aria-pressed={filter === key}
+                title={key === "registered" ? "Email-verified registered customers" : undefined}
+              ><span>{label}</span><small>{counts[key]}</small></button>)}
             </div>
           </div>
-
-          {dataError ? (
-            <div className="border-b border-red-400/20 bg-red-400/[0.07] px-5 py-4 text-sm text-red-200">
-              {dataError}
-            </div>
-          ) : null}
-
-          {filteredCustomers.length === 0 ? (
-            <div className="flex min-h-[320px] flex-col items-center justify-center px-6 text-center">
-              <div className="flex h-12 w-12 items-center justify-center border border-white/15 bg-white/[0.04]">
-                <Users className="h-7 w-7 text-white/40" />
-              </div>
-
-              <h2 className="mt-5 text-2xl font-semibold">
-                No customers found
-              </h2>
-
-              <p className="mt-3 max-w-md text-sm leading-6 text-white/40">
-                No registered customer matches the current search and filter.
-              </p>
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-[1430px] w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-white/10 text-left">
-                    {[
-                      "Customer",
-                      "Contact",
-                      "Account activity",
-                      "Orders",
-                      "Delivery",
-                      "Stock emails",
-                      "Access",
-                    ].map((heading) => (
-                      <th
-                        key={heading}
-                        className="px-5 py-4 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/30"
-                      >
-                        {heading}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-
-                <tbody className="divide-y divide-white/10">
-                  {filteredCustomers.map((customer) => {
-                    const displayName =
-                      [customer.firstName, customer.lastName]
-                        .filter(Boolean)
-                        .join(" ")
-                        .trim() || "Customer";
-
-                    return (
-                      <tr
-                        key={customer.id}
-                        className="align-top transition hover:bg-white/[0.025]"
-                      >
-                        <td className="px-5 py-5">
-                          <div className="flex gap-4">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/15 bg-white/[0.04] text-xs font-semibold uppercase tracking-[0.12em]">
-                              {getInitials(
-                                customer.firstName,
-                                customer.lastName,
-                                customer.email,
-                              )}
-                            </div>
-
-                            <div className="min-w-0">
-                              <p className="font-semibold text-white">
-                                {displayName}
-                              </p>
-
-                              <div className="mt-2 flex items-center gap-2">
-                                <span
-                                  className={`inline-flex border px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.13em] ${
-                                    customer.emailConfirmed
-                                      ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
-                                      : "border-amber-400/25 bg-amber-400/[0.08] text-amber-300"
-                                  }`}
-                                >
-                                  {customer.emailConfirmed
-                                    ? "Verified"
-                                    : "Unconfirmed"}
-                                </span>
-                              </div>
-
-                              <p className="mt-3 text-xs text-white/30">
-                                Joined {formatDate(customer.createdAt)}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <a
-                            href={`mailto:${customer.email}`}
-                            className="flex items-center gap-2 text-sm text-white/70 transition hover:text-white"
-                          >
-                            <Mail className="h-4 w-4 shrink-0 text-white/30" />
-
-                            <span className="max-w-[240px] truncate">
-                              {customer.email}
-                            </span>
-                          </a>
-
-                          {customer.phone ? (
-                            <a
-                              href={`tel:${customer.phone.replace(/\s/g, "")}`}
-                              className="mt-3 block text-sm text-white/40 transition hover:text-white"
-                            >
-                              {customer.phone}
-                            </a>
-                          ) : (
-                            <p className="mt-3 text-sm text-white/25">
-                              No phone number
-                            </p>
-                          )}
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <div className="flex items-center gap-2 text-sm text-white/65">
-                            <Clock3 className="h-4 w-4 text-white/30" />
-
-                            {formatDate(customer.lastSignInAt)}
-                          </div>
-
-                          <p className="mt-3 text-xs leading-5 text-white/30">
-                            {signedInRecently(customer.lastSignInAt)
-                              ? "Active within 30 days"
-                              : "No recent sign-in"}
-                          </p>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <p className="text-sm font-semibold text-white">
-                            {customer.orderCount}{" "}
-                            {customer.orderCount === 1 ? "order" : "orders"}
-                          </p>
-
-                          <p className="mt-2 text-sm text-white/50">
-                            {formatCurrency(customer.totalOrderValue)}
-                          </p>
-
-                          <p className="mt-2 text-xs text-white/30">
-                            {customer.activeOrderCount > 0
-                              ? `${customer.activeOrderCount} active`
-                              : customer.lastOrderAt
-                                ? `Last ${formatDate(customer.lastOrderAt)}`
-                                : "No purchases yet"}
-                          </p>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <div className="flex items-start gap-2">
-                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-white/30" />
-
-                            <div>
-                              <p className="text-sm text-white/65">
-                                {customer.addressCount}{" "}
-                                {customer.addressCount === 1
-                                  ? "address"
-                                  : "addresses"}
-                              </p>
-
-                              <p className="mt-2 max-w-[220px] text-xs leading-5 text-white/30">
-                                {customer.defaultAddress ??
-                                  "No saved delivery address"}
-                              </p>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <div
-                            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.14em] ${
-                              customer.stockNotificationsEnabled
-                                ? "border-emerald-400/25 bg-emerald-400/[0.08] text-emerald-300"
-                                : "border-white/10 bg-white/[0.04] text-white/35"
-                            }`}
-                          >
-                            {customer.stockNotificationsEnabled ? (
-                              <Bell className="h-3.5 w-3.5" />
-                            ) : (
-                              <BellOff className="h-3.5 w-3.5" />
-                            )}
-
-                            {customer.stockNotificationsEnabled
-                              ? "Enabled"
-                              : "Disabled"}
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <AdminAccessControl
-                            userId={customer.id}
-                            initialIsAdmin={customer.isAdmin}
-                            adminRole={customer.adminRole}
-                            isCurrentUser={customer.isCurrentUser}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <div className="st-customers-v2__directory-heading">
+            <div><h2>Customer directory</h2><p>Registered accounts and purchase activity</p></div>
+            <div className="st-customers-v2__result-count"><strong>{filtered.length}</strong>
+              <span>{filtered.length === 1 ? "customer" : "customers"}</span></div>
+          </div>
+          <div className="st-customers-v2__table-wrap">
+            <table className="st-customers-v2__table">
+              <thead><tr>
+                <th scope="col">Customer</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Orders</th>
+                <th scope="col">Total spent</th>
+                <th scope="col">Last activity</th>
+                <th scope="col">Stock emails</th>
+                <th scope="col">Actions</th>
+              </tr></thead>
+              {filtered.length ? <tbody>{customerRows}</tbody> : null}
+            </table>
+            {!filtered.length ? <div className="st-customers-v2__empty">
+              <Users aria-hidden="true" />
+              <strong>{dataError && !customers.length ? "Customer data unavailable"
+                : !customers.length ? "No registered customers"
+                : "No matching customers"}</strong>
+              <p>{dataError && !customers.length ? "The customer directory could not be loaded."
+                : !customers.length ? "Customer accounts will appear here when customers register."
+                : "Try another search or reset your filters."}</p>
+              {hasActiveFilters ? <button type="button" onClick={clearFilters}>Clear filters</button> : null}
+            </div> : null}
+          </div>
         </section>
-
-        <p className="mt-5 text-xs text-white/25">
-          {recentCustomers} customer
-          {recentCustomers === 1 ? "" : "s"} signed in during the last 30 days.
-        </p>
       </div>
-    </div>
+
+      {portalReady && selected ? createPortal(
+        <div className="st-customers-v2__overlay" data-state={closingId ? "closing" : modalEntered ? "open" : "entering"} onMouseDown={(event) => {
+          if (event.target === event.currentTarget) closeCustomer();
+        }}>
+          <section className="st-customers-v2__dialog" id="st-customers-v2-dialog"
+            role="dialog" aria-modal="true" aria-labelledby="st-customers-v2-dialog-heading">
+            <header className="st-customers-v2__dialog-header">
+              <div><span className="st-customers-v2__eyebrow">CUSTOMER PROFILE</span>
+                <h2 id="st-customers-v2-dialog-heading">Customer details</h2></div>
+              <button type="button" id="st-customers-v2-close" aria-label="Close customer details"
+                className="st-customers-v2__dialog-close" onClick={closeCustomer}>
+                <X aria-hidden="true" />
+              </button>
+            </header>
+            <div className="st-customers-v2__dialog-content">
+              <div className="st-customers-v2__profile-heading">
+                <span className="st-customers-v2__profile-avatar">{initials(selected)}</span>
+                <div><h3>{displayName(selected)}</h3><p>{selected.email}</p>
+                  <div className="st-customers-v2__identity-meta">
+                    <span className={`st-customers-v2__pill ${selected.emailConfirmed ? "is-verified" : "is-unverified"}`}>
+                      {selected.emailConfirmed ? <Check aria-hidden="true" /> : null}
+                      {selected.emailConfirmed ? "Email verified" : "Email unverified"}
+                    </span>
+                    {selected.isAdmin ? <span className="st-customers-v2__pill is-admin"><ShieldCheck aria-hidden="true" />Administrator</span> : null}
+                  </div>
+                </div>
+              </div>
+              <div className="st-customers-v2__profile-stats">
+                <div><small>Orders placed</small><strong>{selected.orderCount}</strong></div>
+                <div><small>Active orders</small><strong>{selected.activeOrderCount}</strong></div>
+                <div><small>Order value</small><strong>{money(selected.totalOrderValue)}</strong></div>
+              </div>
+              <section className="st-customers-v2__details-section">
+                <h4>Contact information</h4>
+                <dl>
+                  <div><dt>Email address</dt><dd><a href={`mailto:${selected.email}`}>{selected.email}</a></dd></div>
+                  <div><dt>Phone number</dt><dd>{selected.phone
+                    ? <a href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a>
+                    : "Not provided"}</dd></div>
+                  <div><dt>Saved addresses</dt><dd>{selected.addressCount}</dd></div>
+                  <div className="is-full"><dt>Default delivery address</dt><dd>{selected.defaultAddress ?? "No saved address"}</dd></div>
+                </dl>
+              </section>
+              <section className="st-customers-v2__details-section">
+                <h4>Account and activity</h4>
+                <dl>
+                  <div><dt>Account created</dt><dd>{shortDate(selected.createdAt)}</dd></div>
+                  <div><dt>Last sign-in</dt><dd>{shortDate(selected.lastSignInAt)}</dd></div>
+                  <div><dt>Last order</dt><dd>{shortDate(selected.lastOrderAt)}</dd></div>
+                  <div><dt>Restock emails</dt><dd>{selected.stockNotificationsEnabled ? "Enabled" : "Disabled"}</dd></div>
+                </dl>
+              </section>
+              <section className="st-customers-v2__details-section st-customers-v2__access-section">
+                <div><h4>Administrator access</h4>
+                  <p>Manage access to the administration dashboard.</p></div>
+                <AdminAccessControl
+                  key={selected.id}
+                  userId={selected.id}
+                  initialIsAdmin={selected.isAdmin}
+                  adminRole={selected.adminRole}
+                  isCurrentUser={selected.isCurrentUser}
+                  onResult={(result) => {
+                    setNotice({ kind: result.ok ? "success" : "error", text: result.message });
+                  }}
+                />
+              </section>
+            </div>
+          </section>
+        </div>, document.body,
+      ) : null}
+    </main>
   );
 }

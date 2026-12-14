@@ -1958,7 +1958,7 @@ function defaultVariant(
  attributes: Record<string, string>,
  levels: OptionLevel[],
  position: number,
- lowStockThreshold = 1,
+ _lowStockThreshold = 1,
 ): AdminElectronicsVariant {
  return {
  clientId: crypto.randomUUID(),
@@ -1971,7 +1971,7 @@ function defaultVariant(
  regular_price: "",
  sale_price: "",
  stock_quantity: 0,
- low_stock_threshold: lowStockThreshold,
+ low_stock_threshold: 1,
  availability_status: "in_stock",
   };
 }
@@ -4021,7 +4021,7 @@ export default function ElectronicsVariantEditor({
           },
  normalizedLevels,
  index,
- saveExistingConfigurationIntent ? 5 : 0,
+ 1,
         );
       }
 
@@ -4068,7 +4068,7 @@ export default function ElectronicsVariantEditor({
  {},
  [],
  orderedVariants.length,
- saveExistingConfigurationIntent ? 5 : 0,
+ 1,
     );
  emit([...orderedVariants, next]);
  setActiveClientId(next.clientId);
@@ -4933,10 +4933,10 @@ export default function ElectronicsVariantEditor({
 
                     <input
  type="number"
- min="0"
- value={
- variant.low_stock_threshold
-                      }
+ min="1"
+                      max="1"
+ value={1}
+                      readOnly
  aria-label={`Low-stock threshold for ${label}`}
  title="Low-stock threshold"
  data-config-numeric-field="low-stock"
@@ -4957,23 +4957,6 @@ export default function ElectronicsVariantEditor({
  event,
                       ) =>
  event.stopPropagation()
-                      }
- onChange={(
- event,
-                      ) =>
- updateVariant(
- variant.clientId,
-                          {
- low_stock_threshold:
- Math.max(
- 0,
- Number(
- event.target
-                                    .value,
-                                ) || 0,
-                              ),
-                          },
-                        )
                       }
                     />
 

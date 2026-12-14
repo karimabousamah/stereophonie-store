@@ -141,7 +141,7 @@ function normalizeCustomer(customer: CustomerDetails): CustomerDetails {
 
     phone: cleanText(customer.phone),
 
-    country: "Lebanon",
+    country: cleanText(customer.country),
 
     city: cleanText(customer.city),
 
@@ -164,7 +164,7 @@ function applySavedAddress(
   return {
     ...customer,
 
-    country: "Lebanon",
+    country: cleanText(savedAddress.country),
 
     city: cleanText(savedAddress.city),
 
@@ -266,6 +266,14 @@ export async function submitOrder(
 ): Promise<PlaceOrderResult> {
   const storeSettings = await getPublicStoreSettings();
 
+  if (storeSettings.storeStatus !== "operational") {
+    return {
+      success: false,
+      message: storeSettings.maintenanceMessage ||
+        "The store is temporarily unavailable.",
+    };
+  }
+
   if (!input?.customer) {
     return {
       success: false,
@@ -353,7 +361,6 @@ export async function submitOrder(
 
   let verifiedCustomer = {
     ...normalizeCustomer(input.customer),
-    country: storeSettings.deliveryCountry,
   };
 
   if (user) {
@@ -416,7 +423,6 @@ export async function submitOrder(
           verifiedCustomer,
           savedAddressData as SavedAddressRow,
         ),
-        country: storeSettings.deliveryCountry,
       };
     }
   }
@@ -431,6 +437,18 @@ export async function submitOrder(
       building: "",
       floor: "",
       deliveryNotes: verifiedCustomer.deliveryNotes,
+    };
+  }
+
+  if (
+    fulfillmentMethod === "delivery" &&
+    !storeSettings.deliveryCountries.includes(
+      verifiedCustomer.country
+    )
+  ) {
+    return {
+      success: false,
+      message: "Delivery is unavailable in the selected country.",
     };
   }
 

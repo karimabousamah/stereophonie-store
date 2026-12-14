@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 import CustomersClient, { type AdminCustomer } from "./customers-client";
+import "./customers-v2.css";
 
 type ProfileRow = {
   user_id: string;
@@ -317,7 +318,7 @@ export default async function AdminCustomersPage() {
       pageTitle="Customers"
       pageDescription="Review registered customer accounts, contact details, delivery addresses and order activity."
     >
-      <CustomersClient customers={customers} dataError={dataError} />
+      <CustomersClient customers={customers} dataError={dataError} activityCutoff={new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()} />
     </AdminShell>
   );
 }

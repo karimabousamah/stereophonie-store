@@ -431,13 +431,32 @@ async function createProductUnsafe(formData: FormData) {
         Number(variant.stock_quantity) >= 0
           ? Number(variant.stock_quantity)
           : 0,
-      low_stock_threshold:
-        Number.isFinite(Number(variant.low_stock_threshold)) &&
-        Number(variant.low_stock_threshold) >= 0
-          ? Number(variant.low_stock_threshold)
-          : 0,
+      low_stock_threshold: 1,
     }));
   }
+
+  /*
+   * ADMIN V94.1 — Stable configuration identity.
+   *
+   * A product without configuration options still has an
+   * internal default configuration for pricing and inventory.
+   *
+   * Resolve its name before validating image assignments,
+   * creating database variants or mapping editor client IDs.
+   * Every subsequent operation must use the same identity.
+   */
+  variants = variants.map((variant, index) => {
+    const name = String(variant.variant_name ?? "").trim();
+
+    if (name || variantHasConfigurationOptions(variant)) {
+      return variant;
+    }
+
+    return {
+      ...variant,
+      variant_name: `Configuration ${index + 1}`,
+    };
+  });
 
   const usedConfigurationNames = new Set<string>();
 
@@ -581,13 +600,6 @@ async function createProductUnsafe(formData: FormData) {
       );
     }
 
-    const lowStockThreshold = Number(variant.low_stock_threshold);
-
-    if (!Number.isFinite(lowStockThreshold) || lowStockThreshold < 0) {
-      redirectWithError(
-        `Enter a valid low-stock warning for ${configurationName}.`,
-      );
-    }
   }
 
   let directUploadedImages: DirectUploadedImage[];
@@ -1039,7 +1051,7 @@ async function createProductUnsafe(formData: FormData) {
           ? Number(variant.sale_price)
           : null,
       stock_quantity: unavailable ? 0 : Number(variant.stock_quantity),
-      low_stock_threshold: Number(variant.low_stock_threshold),
+      low_stock_threshold: 1,
       availability_status: availabilityStatus,
     };
   });

@@ -1,6 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
+
+import {
+  SHOP_CATALOGUE_CACHE_TAG,
+  STOREFRONT_CATEGORY_CACHE_TAG,
+  STOREFRONT_RECOMMENDATION_CACHE_TAG,
+} from "@/lib/storefront-cache-tags";
+
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,6 +59,32 @@ export type InlineSubcategoryResult =
       ok: false;
       error: string;
     };
+
+
+/*
+ * ADMIN V94.6 — Shared organization records.
+ *
+ * A rename changes the label of an existing record.
+ * It does not create a replacement record, change its ID,
+ * remove product assignments or change its storefront URL.
+ */
+function refreshRenamedOrganization() {
+  updateTag(SHOP_CATALOGUE_CACHE_TAG);
+  updateTag(STOREFRONT_CATEGORY_CACHE_TAG);
+  updateTag(STOREFRONT_RECOMMENDATION_CACHE_TAG);
+  updateTag("storefront-shop-category-filters");
+  updateTag("storefront-shop-brand-filters");
+
+  revalidatePath("/admin/brands");
+  revalidatePath("/admin/categories");
+  revalidatePath("/admin/products");
+  revalidatePath("/admin/products/new");
+  revalidatePath("/admin/products/[productId]", "page");
+  revalidatePath("/shop");
+  revalidatePath("/shop/[slug]", "page");
+  revalidatePath("/api/storefront/header-categories");
+  revalidatePath("/");
+}
 
 function slugify(value: string) {
   return value
@@ -185,10 +218,7 @@ export async function renameCategoryInline(
     };
   }
 
-  revalidatePath("/admin/categories");
-  revalidatePath("/admin/products");
-  revalidatePath("/shop");
-  revalidatePath("/");
+  refreshRenamedOrganization();
 
   return {
     ok: true,
@@ -372,25 +402,7 @@ export async function renameSubcategoryInline(
    * Refresh every surface that can display Category hierarchy
    * names without navigating the Product editor away.
    */
-  revalidatePath(
-    "/admin/categories",
-  );
-
-  revalidatePath(
-    "/admin/products",
-  );
-
-  revalidatePath(
-    "/shop",
-  );
-
-  revalidatePath(
-    "/",
-  );
-
-  revalidatePath(
-    "/api/storefront/header-categories",
-  );
+  refreshRenamedOrganization();
 
   return {
     ok: true,

@@ -8,11 +8,11 @@ import {
   Moon,
   Sun,
   Trash2,
-  X,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
+import AdminImagePreviewModal from "@/components/admin/admin-image-preview-modal";
 
 import {
   removeCategoryWallpaper,
@@ -57,7 +57,7 @@ function WallpaperRemoveButton({
         }
       }}
     >
-      <span>{pending ? "Removing..." : "Remove wallpaper"}</span>
+      <span>{pending ? "DELETING..." : "DELETE WALLPAPER"}</span>
       <Trash2 aria-hidden="true" />
     </button>
   );
@@ -81,28 +81,6 @@ export default function CategoryHomepageControls({
   const wallpaperInputRef = useRef<HTMLInputElement>(null);
   const [isWallpaperOpen, setIsWallpaperOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isWallpaperOpen) {
-      return;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setIsWallpaperOpen(false);
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [isWallpaperOpen]);
 
   return (
     <section className="st-category-homepage">
@@ -297,45 +275,13 @@ export default function CategoryHomepageControls({
 
       </div>
     {imageUrl && isWallpaperOpen ? (
-    <div
-      className="st-category-homepage__lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${categoryName} wallpaper preview`}
-    >
-      <button
-        type="button"
-        className="st-category-homepage__lightbox-backdrop"
-        onClick={() => setIsWallpaperOpen(false)}
-        aria-label="Close wallpaper preview"
+      <AdminImagePreviewModal
+        imageUrl={imageUrl}
+        title={`${categoryName} wallpaper`}
+        imageAlt={`${categoryName} homepage wallpaper full preview`}
+        onClose={() => setIsWallpaperOpen(false)}
       />
-
-      <div className="st-category-homepage__lightbox-panel">
-        <div className="st-category-homepage__lightbox-head">
-          <div>
-            <span>Wallpaper preview</span>
-            <strong>{categoryName}</strong>
-          </div>
-
-          <button
-            type="button"
-            className="st-category-homepage__lightbox-close"
-            onClick={() => setIsWallpaperOpen(false)}
-            aria-label="Close wallpaper preview"
-          >
-            <X aria-hidden="true" />
-          </button>
-        </div>
-
-        <div className="st-category-homepage__lightbox-stage">
-          <img
-            src={imageUrl}
-            alt={`${categoryName} homepage wallpaper full preview`}
-          />
-        </div>
-      </div>
-    </div>
-  ) : null}
+    ) : null}
 
   </section>
   );

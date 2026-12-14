@@ -190,8 +190,7 @@ export default async function EditProductPage({
 
       supabase
         .from("subcategories")
-        .select("id, category_id, parent_subcategory_id, name")
-        .eq("is_active", true)
+        .select("id, category_id, parent_subcategory_id, name, is_active")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true }),
 
@@ -223,6 +222,37 @@ export default async function EditProductPage({
   }
 
   const product = productResult.data;
+
+  /*
+   * ADMIN V94.6 — Existing assignments must remain visible
+   * even if their subcategory has since been deactivated.
+   *
+   * Unassigned inactive subcategories remain unavailable.
+   */
+  const existingAssignedSubcategoryIds = new Set(
+    [
+      product.subcategory_id,
+      ...(additionalCategoriesResult.data ?? []).map(
+        (assignment) => assignment.subcategory_id,
+      ),
+    ].filter(Boolean),
+  );
+
+  const editableSubcategories =
+    (subcategoriesResult.data ?? []).filter(
+      (subcategory) =>
+        subcategory.is_active ||
+        existingAssignedSubcategoryIds.has(subcategory.id),
+    );
+
+  const availableSubcategoryIds = new Set(
+    editableSubcategories.map((subcategory) => subcategory.id),
+  );
+
+  const missingAssignedSubcategory =
+    [...existingAssignedSubcategoryIds].some(
+      (id) => !availableSubcategoryIds.has(id),
+    );
 
   /*
    * Preserve the administrator-defined configuration order.
@@ -268,11 +298,14 @@ export default async function EditProductPage({
     categoriesResult.error ||
     subcategoriesResult.error ||
     additionalCategoriesResult.error ||
-    brandsResult.error;
+    brandsResult.error ||
+    missingAssignedSubcategory;
 
   const errorMessage =
     resolvedSearchParams.error ??
-    (loadingError ? "Categories or brands could not be loaded." : undefined);
+    (loadingError
+      ? "The product organization could not be loaded completely. Refresh the page before editing this product."
+      : undefined);
 
   const savedStatus = resolvedSearchParams.saved;
 
@@ -295,7 +328,7 @@ export default async function EditProductPage({
 
       <ProductPageBehavior />
 
-      <div className="st-admin-product-editor-page-shell py-6 sm:py-7">
+      <div className="st-admin-product-editor-page-shell st-admin-fluid-workspace py-6 sm:py-7">
         <div className="mx-auto max-w-[1540px]">
 
 
@@ -333,6 +366,7 @@ export default async function EditProductPage({
             />
           )}
 
+          {!loadingError && (
           <EditProductForm
             product={{
               id: product.id,
@@ -362,7 +396,7 @@ export default async function EditProductPage({
               variants,
             }}
             categories={categoriesResult.data ?? []}
-            subcategories={subcategoriesResult.data ?? []}
+            subcategories={editableSubcategories}
             brands={brandsResult.data ?? []}
             errorMessage={errorMessage}
             mediaManager={
@@ -379,6 +413,7 @@ export default async function EditProductPage({
               />
             }
           />
+          )}
         </div>
       </div>
     </AdminShell>

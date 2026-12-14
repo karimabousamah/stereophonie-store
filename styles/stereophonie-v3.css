@@ -102542,3 +102542,135 @@ html body .st-retail-qv .st-retail-qv__availability > i {
 }
 
 /* === ST QUICK VIEW INDICATOR NO HALO V1 END === */
+
+
+/* === ST RESPONSIVE PRODUCT CARD TEXT SPACE V1 START ===
+ *
+ * Keep complete two-line titles visually intact in Safari.
+ * Reserve a separate options area below the title.
+ * Let options containing both colors and other configuration
+ * choices grow rather than clip their own children.
+ *
+ * Preserve product media, carousel widths, actions,
+ * prices, badges, and product data.
+ */
+
+html body
+.st-retail-card.st-product-card-canonical
+> .st-retail-card__content {
+  flex: 0 0 208px !important;
+  height: 208px !important;
+  min-height: 208px !important;
+  max-height: 208px !important;
+}
+
+html body
+.st3-home-shop-products
+.st3-home-product-shelf
+> .st-retail-card.st-product-card-canonical
+> .st-retail-card__content {
+  height: 208px !important;
+  min-height: 208px !important;
+  max-height: 208px !important;
+}
+
+html body
+.st-retail-card.st-product-card-canonical
+.st-retail-card__name {
+  display: -webkit-box !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  min-width: 0 !important;
+
+  /*
+   * Match the working Shop/Category title geometry.
+   * Never crop Safari's second line with a fixed height.
+   */
+  box-sizing: content-box !important;
+  line-height: 1.3 !important;
+
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  padding-bottom: 0 !important;
+  margin-bottom: 6px !important;
+
+  overflow: hidden !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  line-clamp: 2 !important;
+  text-overflow: ellipsis !important;
+}
+
+html body
+.st-retail-card.st-product-card-canonical
+.st-retail-card__options-summary {
+  flex: 0 0 auto !important;
+
+  margin-top: 8px !important;
+  min-height: 42px !important;
+  height: auto !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+}
+
+/*
+ * iPad landscape and portrait, plus nearby tablet widths.
+ * Increase vertical room without altering card width or
+ * the carousel's product count and horizontal movement.
+ */
+@media (min-width: 769px) and (max-width: 1440px) {
+  html body
+  .st-retail-card.st-product-card-canonical
+  > .st-retail-card__content {
+    flex: 0 0 226px !important;
+    height: 226px !important;
+    min-height: 226px !important;
+    max-height: 226px !important;
+  }
+
+  html body
+  .st3-home-shop-products
+  .st3-home-product-shelf
+  > .st-retail-card.st-product-card-canonical
+  > .st-retail-card__content {
+    height: 226px !important;
+    min-height: 226px !important;
+    max-height: 226px !important;
+  }
+}
+
+/*
+ * Compact screens get enough room for the complete title,
+ * option indicators and bottom-aligned price.
+ */
+@media (max-width: 768px) {
+  html body
+  .st-retail-card.st-product-card-canonical
+  > .st-retail-card__content {
+    flex: 0 0 192px !important;
+    height: 192px !important;
+    min-height: 192px !important;
+    max-height: 192px !important;
+  }
+
+  html body
+  .st3-home-shop-products
+  .st3-home-product-shelf
+  > .st-retail-card.st-product-card-canonical
+  > .st-retail-card__content {
+    height: 192px !important;
+    min-height: 192px !important;
+    max-height: 192px !important;
+  }
+
+  html body
+  .st-retail-card.st-product-card-canonical
+  .st-retail-card__options-summary {
+    min-height: 40px !important;
+  }
+}
+
+/* === ST RESPONSIVE PRODUCT CARD TEXT SPACE V1 END === */

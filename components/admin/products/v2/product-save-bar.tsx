@@ -6,6 +6,7 @@ import {
   ArrowUpRight,
   Trash2,
   Plus,
+  Copy,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -21,6 +22,7 @@ type ProductSaveBarProps = {
   statusText: string;
   onDraft: () => void;
   onPublish: () => void;
+  onDuplicate?: () => void;
   onDelete?: () => void;
   deletePending?: boolean;
   formId?: string;
@@ -37,6 +39,7 @@ export default function ProductSaveBar({
   statusText,
   onDraft,
   onPublish,
+  onDuplicate,
   onDelete,
   deletePending = false,
   formId = "st-admin-new-product-form",
@@ -246,6 +249,24 @@ export default function ProductSaveBar({
                 <Plus aria-hidden="true" />
                 <span>Add product</span>
               </Link>
+            ) : null}
+
+            {onDuplicate ? (
+              <button
+                type="button"
+                className="st-admin-product-fixed-header__add-product st-admin-product-fixed-header__duplicate-product"
+                aria-label="Duplicate product"
+                title="Duplicate product"
+                disabled={
+                  isSubmitting ||
+                  deletePending ||
+                  deleteConfirmationOpen
+                }
+                onClick={onDuplicate}
+              >
+                <Copy aria-hidden="true" />
+                <span>Duplicate product</span>
+              </button>
             ) : null}
 
             {storefrontHref ? (

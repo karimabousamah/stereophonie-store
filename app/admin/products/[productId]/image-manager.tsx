@@ -4081,7 +4081,7 @@ const difference =
                 }}
                 className="st-admin-existing-media-v2__danger st-admin-image-destructive-v32"
               >
-                Clear all
+                CLEAR ALL
               </button>
             ) : null}
           </div>

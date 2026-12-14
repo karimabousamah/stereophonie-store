@@ -607,7 +607,7 @@ export default async function AdminHomepagePage({
 
               <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-white/55">
-                  <input
+                  <input data-st-admin-switch="true"
                     type="checkbox"
                     name="is_active"
                     defaultChecked
@@ -756,7 +756,7 @@ export default async function AdminHomepagePage({
 
                       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <label className="inline-flex cursor-pointer items-center gap-3 text-sm text-white/55">
-                          <input
+                          <input data-st-admin-switch="true"
                             type="checkbox"
                             name="is_active"
                             defaultChecked={announcement.is_active}
@@ -813,7 +813,7 @@ export default async function AdminHomepagePage({
                       </p>
                     </div>
 
-                    <input
+                    <input data-st-admin-switch="true"
                       name="welcome_discount_enabled"
                       type="checkbox"
                       defaultChecked={settings.welcome_discount_enabled}
@@ -1291,7 +1291,7 @@ export default async function AdminHomepagePage({
                       </p>
                     </div>
 
-                    <input
+                    <input data-st-admin-switch="true"
                       name="products_enabled"
                       type="checkbox"
                       defaultChecked={settings.products_enabled}
@@ -1400,7 +1400,7 @@ export default async function AdminHomepagePage({
                       </p>
                     </div>
 
-                    <input
+                    <input data-st-admin-switch="true"
                       name="collections_enabled"
                       type="checkbox"
                       defaultChecked={settings.collections_enabled}
@@ -1466,7 +1466,7 @@ export default async function AdminHomepagePage({
                         </span>
                       </div>
 
-                      <input
+                      <input data-st-admin-switch="true"
                         type="checkbox"
                         name="collections_auto_scroll_enabled"
                         defaultChecked={

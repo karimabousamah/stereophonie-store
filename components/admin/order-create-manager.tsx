@@ -5,7 +5,6 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  ChevronRight,
   Gift,
   Loader2,
   Mail,
@@ -22,10 +21,14 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import OrderProductPhoto from "@/app/admin/orders/[id]/order-product-photo";
+import { loadCreateOrderProductPhotos } from "@/app/admin/orders/new/product-photo-action";
 import { useRouter } from "next/navigation";
 
-import { createAdminOrder } from "@/app/admin/orders/new/actions";
+import { createAdminOrder, previewAdminOrderCoupon } from "@/app/admin/orders/new/actions";
+import ProductActionNotice from "@/components/admin/products/product-action-notice";
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -81,6 +84,14 @@ type Props = {
   loadingWarnings: string[];
 };
 
+type AppliedAdminCoupon = {
+  code: string;
+  fingerprint: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  discountAmount: number;
+};
+
 type Step = 1 | 2 | 3 | 4;
 
 type CustomerMode =
@@ -101,6 +112,27 @@ type CartLine = {
   variant: AdminCreateOrderVariant;
   quantity: number;
 };
+
+const GUEST_CALLING_CODES = [
+  ["Lebanon", "+961"], ["United States / Canada", "+1"],
+  ["United Kingdom", "+44"], ["France", "+33"],
+  ["United Arab Emirates", "+971"], ["Saudi Arabia", "+966"],
+  ["Qatar", "+974"], ["Kuwait", "+965"], ["Bahrain", "+973"],
+  ["Oman", "+968"], ["Jordan", "+962"], ["Egypt", "+20"],
+  ["Syria", "+963"], ["Iraq", "+964"], ["Turkey", "+90"],
+  ["Cyprus", "+357"], ["Greece", "+30"], ["Italy", "+39"],
+  ["Germany", "+49"], ["Spain", "+34"], ["Portugal", "+351"],
+  ["Switzerland", "+41"], ["Belgium", "+32"],
+  ["Netherlands", "+31"], ["Sweden", "+46"],
+  ["Norway", "+47"], ["Denmark", "+45"],
+  ["Australia", "+61"], ["New Zealand", "+64"],
+  ["India", "+91"], ["Pakistan", "+92"],
+  ["Bangladesh", "+880"], ["China", "+86"],
+  ["Japan", "+81"], ["South Korea", "+82"],
+  ["Brazil", "+55"], ["Mexico", "+52"],
+  ["South Africa", "+27"], ["Nigeria", "+234"],
+  ["Morocco", "+212"], ["Tunisia", "+216"],
+] as const;
 
 type GuestCustomer = {
   firstName: string;
@@ -141,12 +173,108 @@ const STEP_LABELS: {
   },
 ];
 
+const STEP_HINTS = [
+  "Identify the buyer",
+  "Build the cart",
+  "Delivery and payment",
+  "Verify and create",
+] as const;
+
 function normalize(
   value: string,
 ) {
   return value
     .trim()
     .toLowerCase();
+}
+
+/* ST ADMIN CREATE ORDER V54 SEARCH AND PHOTO RELIABILITY
+ * Product-only search normalization, common terminology, and typo tolerance.
+ * No external search service, database mutation, or extra UI dependencies.
+ */
+function normalizeOrderProductSearch(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const ORDER_PRODUCT_ALIASES: readonly (readonly string[])[] = [
+  ["earbuds", "earbud", "earphones", "earphone", "earpods", "earpod", "in ear", "inear"],
+  ["headphones", "headphone", "headsets", "headset", "over ear", "overear"],
+  ["phone", "phones", "smartphone", "smartphones", "mobile", "cellphone"],
+  ["laptop", "laptops", "notebook", "notebooks", "macbook"],
+  ["charger", "chargers", "charging", "adapter", "adaptor"],
+  ["powerbank", "power bank", "portable battery", "battery bank"],
+  ["cable", "cables", "cord", "cords", "wire", "wires"],
+  ["case", "cases", "cover", "covers", "protector", "protection"],
+  ["speaker", "speakers", "soundbox", "sound bar", "soundbar"],
+  ["watch", "watches", "smartwatch", "smart watch"],
+  ["keyboard", "keyboards", "keypad"],
+  ["mouse", "mice"],
+  ["printer", "printers", "printing"],
+  ["screen", "display", "monitor", "monitors"],
+  ["usb c", "usbc", "type c", "typec"],
+  ["ps5", "playstation 5", "playstation5"],
+  ["ps4", "playstation 4", "playstation4"],
+  ["wireless", "bluetooth"],
+];
+
+function orderProductAlternatives(token: string): string[] {
+  const result = new Set<string>([token]);
+  for (const aliases of ORDER_PRODUCT_ALIASES) {
+    if (aliases.includes(token)) {
+      for (const alias of aliases) result.add(alias);
+    }
+  }
+  return [...result];
+}
+
+function orderProductNearWord(query: string, word: string): boolean {
+  if (query.length < 5 || word.length < 4 || query[0] !== word[0]) return false;
+  const limit = query.length >= 8 ? 2 : 1;
+  if (Math.abs(query.length - word.length) > limit) return false;
+  let previous = Array.from({ length: word.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= query.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= word.length; j += 1) {
+      current[j] = Math.min(
+        current[j - 1] + 1,
+        previous[j] + 1,
+        previous[j - 1] + (query[i - 1] === word[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[word.length] <= limit;
+}
+
+function orderProductTokenScore(
+  token: string,
+  name: string,
+  configuration: string,
+  codes: string,
+): number {
+  const words = `${name} ${configuration}`.split(" ").filter(Boolean);
+  const compactCodes = codes.replace(/\s+/g, "");
+  let score = 0;
+  for (const alternate of orderProductAlternatives(token)) {
+    const compactAlternate = alternate.replace(/\s+/g, "");
+    if (compactAlternate.length > 1 && compactCodes.includes(compactAlternate)) {
+      score = Math.max(score, 26);
+    }
+    if (name === alternate) score = Math.max(score, 24);
+    else if (name.startsWith(alternate + " ")) score = Math.max(score, 18);
+    else if (name.includes(alternate)) score = Math.max(score, 13);
+    if (configuration.includes(alternate)) score = Math.max(score, 9);
+    if (words.some((word) => word.startsWith(alternate))) score = Math.max(score, 8);
+    if (score === 0 && words.some((word) => orderProductNearWord(alternate, word))) {
+      score = 4;
+    }
+  }
+  return score;
 }
 
 function money(
@@ -216,10 +344,16 @@ export default function OrderCreateManager({
   ] =
     useState<number>(1);
 
-  const [
-    formError,
-    setFormError,
-  ] = useState("");
+  // ST CREATE ORDER V21 RELIABILITY: trigger a fresh notice even for repeated errors.
+  const [formError, setFormErrorValue] = useState("");
+  const [formErrorNonce, setFormErrorNonce] = useState(0);
+
+  function setFormError(message: string) {
+    setFormErrorValue(message);
+    if (message) {
+      setFormErrorNonce((previous) => previous + 1);
+    }
+  }
 
   const [
     customerMode,
@@ -253,10 +387,19 @@ export default function OrderCreateManager({
       phone: "",
     });
 
+  const [guestCountryCode, setGuestCountryCode] = useState("+961");
+  const [guestCustomCallingCode, setGuestCustomCallingCode] = useState("+");
+  const [guestLocalPhone, setGuestLocalPhone] = useState("");
+  const activeGuestCallingCode = guestCountryCode === "custom"
+    ? guestCustomCallingCode : guestCountryCode;
+
   const [
     productQuery,
     setProductQuery,
   ] = useState<string>("");
+
+  const [visibleProductCount, setVisibleProductCount] = useState(80);
+  const productResultsRef = useRef<HTMLDivElement | null>(null);
 
   const [
     cartLines,
@@ -293,6 +436,11 @@ export default function OrderCreateManager({
     setCouponCode,
   ] = useState<string>("");
 
+  const [appliedCoupon, setAppliedCoupon] = useState<AppliedAdminCoupon | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState("");
+  const [isCheckingCoupon, startCouponCheck] = useTransition();
+  const [addressDetailsOpen, setAddressDetailsOpen] = useState(false);
+
   const [
     selectedAddressId,
     setSelectedAddressId,
@@ -306,6 +454,8 @@ export default function OrderCreateManager({
     setUseManualAddress,
   ] =
     useState(false);
+
+  const [manualAddressExpanded, setManualAddressExpanded] = useState(false);
 
   const [
     manualAddress,
@@ -349,6 +499,9 @@ export default function OrderCreateManager({
       ],
     );
 
+  // Render large customer lists progressively; search still covers ALL users.
+  const [visibleCustomerCount, setVisibleCustomerCount] = useState(80);
+
   const customerMatches =
     useMemo(() => {
       const query =
@@ -357,10 +510,7 @@ export default function OrderCreateManager({
         );
 
       if (!query) {
-        return customers.slice(
-          0,
-          8,
-        );
+        return customers;
       }
 
       return customers
@@ -374,59 +524,111 @@ export default function OrderCreateManager({
                 customer.phone,
               ].join(" "),
             ).includes(query),
-        )
-        .slice(0, 12);
+        );
     }, [
       customers,
       customerQuery,
     ]);
 
-  const productMatches =
-    useMemo(() => {
-      const query =
-        normalize(
-          productQuery ?? "",
-        );
+  const productMatches = useMemo(() => {
+    const rows = products.flatMap((product) =>
+      product.variants.map((variant) => ({ product, variant })),
+    );
+    const query = normalizeOrderProductSearch(productQuery ?? "");
+    if (!query) return rows;
 
-      const rows =
-        products.flatMap(
-          (product) =>
-            product.variants.map(
-              (variant) => ({
-                product,
-                variant,
-              }),
-            ),
-        );
+    const tokens = query.split(" ").filter((part) => part.length > 1 || /\d/.test(part));
+    if (tokens.length === 0) tokens.push(query);
 
-      if (!query) {
-        return rows.slice(
-          0,
-          12,
+    const results = rows
+      .map((row, index) => {
+        const name = normalizeOrderProductSearch(row.product.name);
+        const configuration = normalizeOrderProductSearch(
+          `${row.variant.name} ${row.variant.size}`,
         );
-      }
+        const codes = normalizeOrderProductSearch(
+          `${row.product.slug} ${row.variant.sku} ${row.variant.barcode}`,
+        );
+        const scores = tokens.map((token) =>
+          orderProductTokenScore(token, name, configuration, codes),
+        );
+        const covered = scores.filter((score) => score > 0).length;
+        const fullPhraseBonus = name.includes(query) ? 40 : 0;
+        const configurationBonus = configuration.includes(query) ? 20 : 0;
+        return {
+          row,
+          index,
+          covered,
+          rank: scores.reduce((sum, score) => sum + score, 0)
+            + fullPhraseBonus + configurationBonus,
+        };
+      })
+      .filter((entry) => entry.covered > 0);
 
-      return rows
-        .filter(
-          ({
-            product,
-            variant,
-          }) =>
-            normalize(
-              [
-                product.name,
-                variant.name,
-                variant.size,
-                variant.sku,
-                variant.barcode,
-              ].join(" "),
-            ).includes(query),
-        )
-        .slice(0, 24);
-    }, [
-      products,
-      productQuery,
-    ]);
+    results.sort((a, b) =>
+      b.covered - a.covered || b.rank - a.rank || a.index - b.index,
+    );
+    return results.map(({ row }) => row);
+  }, [products, productQuery]);
+
+  // ST ADMIN CREATE ORDER V53 STEP 02 PHOTOS ONLY
+  // Fetch only currently rendered Step 02 configurations; never delay Step 01.
+  const [photoByVariantId, setPhotoByVariantId] =
+    useState<Record<string, string | null>>({});
+  const requestedPhotoIds = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (step !== 1 && step !== 2) return;
+    const waiting = productMatches
+      .slice(0, step === 1 ? 80 : visibleProductCount)
+      .filter(({ variant }) => !requestedPhotoIds.current.has(variant.id))
+      .map(({ product, variant }) => ({
+        productId: product.id,
+        variantId: variant.id,
+      }));
+    if (!waiting.length) return;
+
+    for (let index = 0; index < waiting.length; index += 60) {
+      const group = waiting.slice(index, index + 60);
+      for (const item of group) requestedPhotoIds.current.add(item.variantId);
+      void loadCreateOrderProductPhotos(group)
+        .then((loaded) => {
+          setPhotoByVariantId((current) => ({ ...current, ...loaded }));
+        })
+        .catch(() => {
+          // A failed image request must not leave a permanent loading placeholder.
+          setPhotoByVariantId((current) => {
+            const next = { ...current };
+            for (const item of group) next[item.variantId] = null;
+            return next;
+          });
+        });
+    }
+  }, [step, productMatches, visibleProductCount]);
+
+  // ST ADMIN CREATE ORDER V55 REVIEW PHOTO AND CLEAN SUMMARY
+  // Review uses the existing read-only, per-configuration photo lookup.
+  // The Step 01/02 request path and product-selection logic are unchanged.
+  useEffect(() => {
+    if (step !== 4) return;
+    const missing = cartLines
+      .filter((line) => !requestedPhotoIds.current.has(line.variant.id))
+      .map((line) => ({ productId: line.productId, variantId: line.variant.id }));
+    if (missing.length === 0) return;
+
+    for (const item of missing) requestedPhotoIds.current.add(item.variantId);
+    void loadCreateOrderProductPhotos(missing)
+      .then((loaded) => {
+        setPhotoByVariantId((current) => ({ ...current, ...loaded }));
+      })
+      .catch(() => {
+        setPhotoByVariantId((current) => {
+          const next = { ...current };
+          for (const item of missing) next[item.variantId] = null;
+          return next;
+        });
+      });
+  }, [step, cartLines]);
 
   const itemCount =
     cartLines.reduce(
@@ -452,6 +654,19 @@ export default function OrderCreateManager({
           line.quantity,
       0,
     );
+
+  // A validated preview only applies to the same customer and exact cart.
+  // If the cart/customer changes, Apply must be clicked again.
+  const couponFingerprint = JSON.stringify([
+    customerMode === "existing" ? selectedCustomer?.email ?? "" : guestCustomer.email.trim().toLowerCase(),
+    subtotal.toFixed(2),
+    cartLines.map(line => [line.variant.id, line.quantity, variantPrice(line.variant)]),
+  ]);
+  const activeCoupon = appliedCoupon &&
+    appliedCoupon.fingerprint === couponFingerprint &&
+    appliedCoupon.code === couponCode.trim().toUpperCase()
+      ? appliedCoupon : null;
+  const couponDiscount = activeCoupon?.discountAmount ?? 0;
 
   function scrollToWizard() {
     window.setTimeout(
@@ -512,6 +727,8 @@ export default function OrderCreateManager({
       customer.addresses[0] ??
       null;
 
+    setAddressDetailsOpen(false);
+
     setSelectedCustomerId(
       customer.id,
     );
@@ -526,11 +743,7 @@ export default function OrderCreateManager({
         0,
     );
 
-    setCustomerQuery(
-      customerName(
-        customer,
-      ),
-    );
+    // Customer selection does not modify the search query.
 
     setFormError("");
   }
@@ -661,6 +874,48 @@ export default function OrderCreateManager({
     );
   }
 
+  function applyCoupon() {
+    const code = couponCode.trim().toUpperCase();
+    const email = customerMode === "existing"
+      ? selectedCustomer?.email ?? ""
+      : guestCustomer.email.trim().toLowerCase();
+
+    setCouponFeedback("");
+    setAppliedCoupon(null);
+    if (!code) { setCouponFeedback("Enter a coupon code."); return; }
+    if (!email || !emailLooksValid(email)) {
+      setCouponFeedback("Select a customer with a valid email address first.");
+      return;
+    }
+    if (subtotal <= 0) {
+      setCouponFeedback("Add products to the order before applying a coupon.");
+      return;
+    }
+
+    const fingerprint = couponFingerprint;
+    startCouponCheck(async () => {
+      const result = await previewAdminOrderCoupon({
+        code,
+        subtotal,
+        customerEmail: email,
+      });
+      if (!result.success) {
+        setAppliedCoupon(null);
+        setCouponFeedback(result.message);
+        return;
+      }
+      setAppliedCoupon({
+        code: result.code.toUpperCase(),
+        fingerprint,
+        discountType: result.discountType,
+        discountValue: result.discountValue,
+        discountAmount: result.discountAmount,
+      });
+      setCouponFeedback("");
+      setFormError("");
+    });
+  }
+
   function validateCustomer() {
     if (
       customerMode ===
@@ -703,12 +958,10 @@ export default function OrderCreateManager({
     }
 
     if (
-      !guestCustomer.phone.trim()
+      guestLocalPhone.replace(/\D/g, "").length < 4 ||
+      !/^\+\d{1,4}$/.test(activeGuestCallingCode)
     ) {
-      setFormError(
-        "Enter the customer's phone number.",
-      );
-
+      setFormError("Enter a valid country code and guest phone number.");
       return false;
     }
 
@@ -764,6 +1017,10 @@ export default function OrderCreateManager({
       return false;
     }
 
+    if (couponCode.trim() && !activeCoupon) {
+      setFormError("Apply the coupon code or clear it before reviewing the order.");
+      return false;
+    }
     return true;
   }
 
@@ -807,6 +1064,11 @@ export default function OrderCreateManager({
   }
 
   function submitOrder() {
+    if (couponCode.trim() && !activeCoupon) {
+      setStep(3);
+      setFormError("Apply the coupon code again, or clear it, before creating this order.");
+      return;
+    }
     setFormError("");
 
     startSubmitTransition(
@@ -848,9 +1110,7 @@ export default function OrderCreateManager({
             giftWrappingRequested:
               giftWrapping,
 
-            couponCode:
-              couponCode.trim() ||
-              null,
+            couponCode: activeCoupon?.code ?? null,
 
             savedAddressId:
               fulfillment ===
@@ -929,7 +1189,7 @@ export default function OrderCreateManager({
           guestCustomer.firstName.trim() &&
           guestCustomer.lastName.trim() &&
           guestCustomer.email.trim() &&
-          guestCustomer.phone.trim()
+          guestLocalPhone.replace(/\D/g, "").length >= 4
         );
 
   const reviewCustomerName =
@@ -959,7 +1219,7 @@ export default function OrderCreateManager({
   const reviewAddress =
     fulfillment ===
     "pickup"
-      ? "Stereophonie Store · Pickup"
+      ? "Stereophonie Store - Pickup"
       : customerMode ===
           "existing" &&
         !useManualAddress &&
@@ -981,13 +1241,25 @@ export default function OrderCreateManager({
             .filter(Boolean)
             .join(", ");
 
+  // ST CREATE ORDER V22 VISUAL REFINEMENTS: notice sits on the gray page,
+  // outside the white workflow surface; the original notice is reused.
   return (
-    <section
-      ref={rootRef}
-      id="st-admin-order-create-v3"
-      className="st-admin-order-create-v2"
-      aria-label="Create customer order"
-    >
+    <>
+      {formError ? (
+        <ProductActionNotice
+          key={`create-order-error-${formErrorNonce}`}
+          variant="error"
+          title={step === 4 ? "Order not created" : "Action required"}
+          message={formError}
+          onDismiss={() => setFormErrorValue("")}
+        />
+      ) : null}
+      <section
+        ref={rootRef}
+        id="st-admin-order-create-v3"
+        className="st-admin-order-create-v2"
+        aria-label="Create customer order"
+      >
       {loadingWarnings.length >
       0 ? (
         <div className="st-admin-order-create-v2__warning">
@@ -1001,96 +1273,99 @@ export default function OrderCreateManager({
         </div>
       ) : null}
 
-      <header className="st-admin-order-create-v2__progress">
-        <div className="st-admin-order-create-v2__progress-track">
-          {STEP_LABELS.map(
-            (
-              item,
-              index,
-            ) => {
-              const completed =
-                item.value <
-                step;
+      <header className="st-admin-order-create-v4__flow-header">
+        <div className="st-admin-order-create-v4__flow-intro">
+          <div className="st-admin-order-create-v4__flow-heading">
+            <span className="st-admin-order-create-v4__eyebrow">
+              ORDER WORKFLOW
+            </span>
+            <h2>Create a new order</h2>
+            <p>
+              Select a customer, build the cart, arrange fulfilment,
+              then confirm the order.
+            </p>
+          </div>
+        </div>
 
-              const active =
-                item.value ===
-                step;
-
-              const accessible =
-                item.value <=
-                maxStep;
+        <nav
+          className="st-admin-order-create-v4__navigation"
+          aria-label="Order creation steps"
+        >
+          <ol className="st-admin-order-create-v4__steps">
+            {STEP_LABELS.map((item, index) => {
+              const completed = item.value < step;
+              const active = item.value === step;
+              const accessible = item.value <= maxStep;
 
               return (
-                <div
-                  className="st-admin-order-create-v2__progress-unit"
-                  key={
-                    item.value
-                  }
-                >
+                <li key={item.value}>
                   <button
                     type="button"
                     className={[
-                      active
-                        ? "is-active"
-                        : "",
-                      completed
-                        ? "is-complete"
-                        : "",
-                    ]
-                      .filter(
-                        Boolean,
-                      )
-                      .join(" ")}
-                    disabled={
-                      !accessible
-                    }
+                      "st-admin-order-create-v4__step-button",
+                      active ? "is-active" : "",
+                      completed ? "is-complete" : "",
+                    ].filter(Boolean).join(" ")}
+                    aria-current={active ? "step" : undefined}
+                    disabled={!accessible}
                     onClick={() => {
-                      if (
-                        accessible
-                      ) {
-                        moveToStep(
-                          item.value,
-                        );
+                      if (accessible) {
+                        moveToStep(item.value);
                       }
                     }}
                   >
-                    <small>
+                    <span className="st-admin-order-create-v4__step-number">
                       {completed ? (
-                        <Check
-                          aria-hidden="true"
-                        />
+                        <Check aria-hidden="true" />
                       ) : (
-                        item.value
+                        String(item.value).padStart(2, "0")
                       )}
-                    </small>
-
-                    <span>
-                      {
-                        item.label
-                      }
                     </span>
+                    <span className="st-admin-order-create-v4__step-copy">
+                      <strong>{item.label}</strong>
+                      <small>{STEP_HINTS[index]}</small>
+                    </span>
+                    {completed ? (
+                      <span className="st-admin-order-create-v4__done">
+                        Done
+                      </span>
+                    ) : null}
                   </button>
-
-                  {index <
-                  STEP_LABELS.length -
-                    1 ? (
-                    <ChevronRight
-                      aria-hidden="true"
-                    />
-                  ) : null}
-                </div>
+                </li>
               );
-            },
-          )}
-        </div>
+            })}
+          </ol>
 
-        <span className="st-admin-order-create-v2__progress-count">
-          <small>Step</small>
-          <strong>{step}</strong>
-          <em>/ 4</em>
-        </span>
+          <div
+            className="st-admin-order-create-v5__current-step"
+            aria-label={`Current step ${step} of 4`}
+          >
+            <span>CURRENT</span>
+            <strong>
+              {String(step).padStart(2, "0")}
+              <small>/04</small>
+            </strong>
+            <em>{STEP_LABELS[step - 1].label}</em>
+          </div>
+        </nav>
+
+        <div
+          className="st-admin-order-create-v4__progress-bar"
+          role="progressbar"
+          aria-label="Order workflow progress"
+          aria-valuemin={0}
+          aria-valuemax={4}
+          aria-valuenow={step}
+        >
+          <span style={{ width: `${step * 25}%` }} />
+        </div>
       </header>
 
+      <div className={[
+          "st-admin-order-create-v4__workspace",
+          step === 4 ? "is-review" : "",
+        ].filter(Boolean).join(" ")}>
+        <div className="st-admin-order-create-v4__primary">
       <div
         key={step}
         className="st-admin-order-create-v2__stage"
@@ -1188,18 +1463,9 @@ export default function OrderCreateManager({
                       setCustomerQuery(
                         value,
                       );
+                      setVisibleCustomerCount(80);
 
-                      if (
-                        selectedCustomerId
-                      ) {
-                        setSelectedCustomerId(
-                          null,
-                        );
-
-                        setSelectedAddressId(
-                          null,
-                        );
-                      }
+                      // Keep the selected customer while searching.
 
                       setFormError(
                         "",
@@ -1213,9 +1479,10 @@ export default function OrderCreateManager({
                   {customerQuery ? (
                     <button
                       type="button"
-                      onClick={
-                        clearSelectedCustomer
-                      }
+                      onClick={() => {
+                        setCustomerQuery("");
+                        setVisibleCustomerCount(80);
+                      }}
                       aria-label="Clear customer search"
                     >
                       <X
@@ -1265,10 +1532,23 @@ export default function OrderCreateManager({
                     </button>
                   </div>
                 ) : (
-                  <div className="st-admin-order-create-v2__customer-results">
+                <div
+                    className="st-admin-order-create-v2__customer-results"
+                    onScroll={(event) => {
+                      const list = event.currentTarget;
+                      if (
+                        list.scrollTop + list.clientHeight >=
+                        list.scrollHeight - 120
+                      ) {
+                        setVisibleCustomerCount((count) =>
+                          Math.min(count + 80, customerMatches.length),
+                        );
+                      }
+                    }}
+                  >
                     {customerMatches.length >
                     0 ? (
-                      customerMatches.map(
+                      customerMatches.slice(0, visibleCustomerCount).map(
                         (
                           customer,
                         ) => (
@@ -1307,10 +1587,6 @@ export default function OrderCreateManager({
                               {customer.phone ||
                                 "No phone"}
                             </span>
-
-                            <ChevronRight
-                              aria-hidden="true"
-                            />
                           </button>
                         ),
                       )
@@ -1417,38 +1693,58 @@ export default function OrderCreateManager({
                   </div>
                 </label>
 
-                <label>
-                  <span>
-                    Phone number
-                  </span>
-
-                  <div className="st-admin-order-create-v2__field has-icon">
-                    <Phone
-                      aria-hidden="true"
-                    />
-
+                <div className="st-admin-order-create-v7__phone-field">
+                  <span>Phone number</span>
+                  <div className="st-admin-order-create-v7__phone-control">
+                    <Phone aria-hidden="true" />
+                    <select
+                      aria-label="Phone country calling code"
+                      value={guestCountryCode}
+                      onChange={(event) => {
+                        const code = event.currentTarget.value;
+                        setGuestCountryCode(code);
+                        const prefix = code === "custom" ? guestCustomCallingCode : code;
+                        updateGuest("phone", `${prefix} ${guestLocalPhone}`.trim());
+                      }}
+                    >
+                      {GUEST_CALLING_CODES.map(([country, code]) => (
+                        <option key={country} value={code}>
+                          {country} ({code})
+                        </option>
+                      ))}
+                      <option value="custom">Other country code…</option>
+                    </select>
+                    {guestCountryCode === "custom" ? (
+                      <input
+                        className="st-admin-order-create-v7__custom-code"
+                        type="tel"
+                        aria-label="Custom international calling code"
+                        value={guestCustomCallingCode}
+                        onChange={(event) => {
+                          const code = event.currentTarget.value;
+                          setGuestCustomCallingCode(code);
+                          updateGuest("phone", `${code} ${guestLocalPhone}`.trim());
+                        }}
+                        placeholder="+000"
+                        inputMode="tel"
+                      />
+                    ) : null}
                     <input
+                      className="st-admin-order-create-v7__national-phone"
                       type="tel"
-                      value={
-                        guestCustomer.phone ??
-                        ""
-                      }
-                      onChange={(
-                        event,
-                      ) =>
-                        updateGuest(
-                          "phone",
-                          event
-                            .currentTarget
-                            .value ??
-                            "",
-                        )
-                      }
-                      placeholder="+961"
-                      autoComplete="tel"
+                      aria-label="Guest phone number without country code"
+                      value={guestLocalPhone}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value;
+                        setGuestLocalPhone(value);
+                        updateGuest("phone", `${activeGuestCallingCode} ${value}`.trim());
+                      }}
+                      placeholder="Phone number"
+                      autoComplete="tel-national"
+                      inputMode="tel"
                     />
                   </div>
-                </label>
+                </div>
               </div>
             )}
           </div>
@@ -1492,12 +1788,11 @@ export default function OrderCreateManager({
                     onChange={(
                       event,
                     ) => {
-                      setProductQuery(
-                        event
-                          .currentTarget
-                          .value ??
-                          "",
-                      );
+                      setProductQuery(event.currentTarget.value ?? "");
+                      setVisibleProductCount(80);
+                      if (productResultsRef.current) {
+                        productResultsRef.current.scrollTop = 0;
+                      }
 
                       setFormError(
                         "",
@@ -1511,11 +1806,11 @@ export default function OrderCreateManager({
                   {productQuery ? (
                     <button
                       type="button"
-                      onClick={() =>
-                        setProductQuery(
-                          "",
-                        )
-                      }
+                      onClick={() => {
+                        setProductQuery("");
+                        setVisibleProductCount(80);
+                        if (productResultsRef.current) productResultsRef.current.scrollTop = 0;
+                      }}
                       aria-label="Clear product search"
                     >
                       <X
@@ -1525,10 +1820,23 @@ export default function OrderCreateManager({
                   ) : null}
                 </label>
 
-                <div className="st-admin-order-create-v2__product-results">
+                <div
+                  ref={productResultsRef}
+                  className={`st-admin-order-create-v2__product-results${
+                    productMatches.length === 0 ? " st-admin-order-create-v54__results-empty" : ""
+                  }`}
+                  onScroll={(event) => {
+                    const list = event.currentTarget;
+                    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 160) {
+                      setVisibleProductCount((count) =>
+                        Math.min(count + 80, productMatches.length),
+                      );
+                    }
+                  }}
+                >
                   {productMatches.length >
                   0 ? (
-                    productMatches.map(
+                    productMatches.slice(0, visibleProductCount).map(
                       ({
                         product,
                         variant,
@@ -1552,9 +1860,18 @@ export default function OrderCreateManager({
                             className="st-admin-order-create-v2__product-row"
                           >
                             <span className="st-admin-order-create-v2__product-mark">
-                              <Package
-                                aria-hidden="true"
-                              />
+                              {Object.prototype.hasOwnProperty.call(photoByVariantId, variant.id) ? (
+                                <OrderProductPhoto
+                                  imageUrl={photoByVariantId[variant.id] ?? null}
+                                  productName={`${product.name} — ${variant.name}`}
+                                />
+                              ) : (
+                                <span
+                                  className="st-admin-order-create-v54__photo-loading"
+                                  role="img"
+                                  aria-label="Loading product photo"
+                                />
+                              )}
                             </span>
 
                             <div className="st-admin-order-create-v2__product-identity">
@@ -1620,12 +1937,7 @@ export default function OrderCreateManager({
                                   ? "st-admin-order-create-v2__add is-added"
                                   : "st-admin-order-create-v2__add"
                               }
-                              onClick={() =>
-                                addVariant(
-                                  product,
-                                  variant,
-                                )
-                              }
+                              onClick={() => inCart ? setQuantity(variant.id, 0) : addVariant(product, variant)}
                             >
                               {inCart ? (
                                 <Check
@@ -1648,237 +1960,29 @@ export default function OrderCreateManager({
                       },
                     )
                   ) : (
-                    <div className="st-admin-order-create-v2__empty">
-                      No sellable
-                      configuration
-                      matches this
-                      search.
+                    <div className="st-admin-order-create-v54__no-results" role="status">
+                      <Search aria-hidden="true" />
+                      <strong>No matching products</strong>
+                      <span>
+                        No available configuration matches “{productQuery.trim()}”.
+                        Try a shorter product name, brand, model, SKU or barcode.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setProductQuery("");
+                          setVisibleProductCount(80);
+                          if (productResultsRef.current) productResultsRef.current.scrollTop = 0;
+                        }}
+                      >
+                        Show all products
+                      </button>
                     </div>
                   )}
                 </div>
               </div>
 
-                            <section className="st-admin-order-create-v3__product-context">
-                <header>
-                  <div>
-                    <small>
-                      Customer
-                    </small>
 
-                    <strong>
-                      {
-                        reviewCustomerName
-                      }
-                    </strong>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      moveToStep(1)
-                    }
-                  >
-                    Edit
-                  </button>
-                </header>
-
-                <div className="st-admin-order-create-v3__product-context-contact">
-                  <span>
-                    {reviewEmail}
-                  </span>
-
-                  <span>
-                    {reviewPhone}
-                  </span>
-                </div>
-
-                <div className="st-admin-order-create-v3__product-context-meta">
-                  <span>
-                    {
-                      fulfillment ===
-                      "pickup"
-                        ? "Pick up in store"
-                        : "Delivery"
-                    }
-                  </span>
-
-                  <span
-                    className={
-                      paymentStatus ===
-                      "paid"
-                        ? "is-paid"
-                        : undefined
-                    }
-                  >
-                    {
-                      paymentStatus ===
-                      "paid"
-                        ? "Paid"
-                        : "Unpaid"
-                    }
-                  </span>
-
-                  <span
-                    className={
-                      giftWrapping
-                        ? "is-gift"
-                        : undefined
-                    }
-                  >
-                    {
-                      giftWrapping
-                        ? "Gift wrap"
-                        : "No gift wrap"
-                    }
-                  </span>
-                </div>
-              </section>
-
-<aside className="st-admin-order-create-v2__cart-panel">
-                <header>
-                  <div>
-                    <strong>
-                      Selected items
-                    </strong>
-
-                    <span>
-                      {itemCount}{" "}
-                      {itemCount ===
-                      1
-                        ? "item"
-                        : "items"}
-                    </span>
-                  </div>
-                </header>
-
-                {cartLines.length >
-                0 ? (
-                  <div className="st-admin-order-create-v2__cart-lines">
-                    {cartLines.map(
-                      (line) => (
-                        <div
-                          key={
-                            line.variant
-                              .id
-                          }
-                          className="st-admin-order-create-v2__cart-line"
-                        >
-                          <div className="st-admin-order-create-v2__cart-line-main">
-                            <strong>
-                              {
-                                line.productName
-                              }
-                            </strong>
-
-                            <span>
-                              {
-                                line.variant
-                                  .name
-                              }
-                            </span>
-
-                            <small>
-                              {money(
-                                variantPrice(
-                                  line.variant,
-                                ),
-                              )}{" "}
-                              each
-                            </small>
-                          </div>
-
-                          <div className="st-admin-order-create-v2__quantity">
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setQuantity(
-                                  line
-                                    .variant
-                                    .id,
-                                  line.quantity -
-                                    1,
-                                )
-                              }
-                              aria-label={`Decrease ${line.productName}`}
-                            >
-                              <Minus
-                                aria-hidden="true"
-                              />
-                            </button>
-
-                            <span>
-                              {
-                                line.quantity
-                              }
-                            </span>
-
-                            <button
-                              type="button"
-                              disabled={
-                                line.quantity >=
-                                line
-                                  .variant
-                                  .stockQuantity
-                              }
-                              onClick={() =>
-                                setQuantity(
-                                  line
-                                    .variant
-                                    .id,
-                                  line.quantity +
-                                    1,
-                                )
-                              }
-                              aria-label={`Increase ${line.productName}`}
-                            >
-                              <Plus
-                                aria-hidden="true"
-                              />
-                            </button>
-                          </div>
-
-                          <strong className="st-admin-order-create-v2__cart-line-total">
-                            {money(
-                              variantPrice(
-                                line.variant,
-                              ) *
-                                line.quantity,
-                            )}
-                          </strong>
-                        </div>
-                      ),
-                    )}
-                  </div>
-                ) : (
-                  <div className="st-admin-order-create-v2__cart-empty">
-                    <Package
-                      aria-hidden="true"
-                    />
-
-                    <strong>
-                      No products yet
-                    </strong>
-
-                    <span>
-                      Add products from
-                      the catalogue to
-                      build this order.
-                    </span>
-                  </div>
-                )}
-
-                <footer>
-                  <span>
-                    Products subtotal
-                  </span>
-
-                  <strong>
-                    {money(
-                      subtotal,
-                    )}
-                  </strong>
-                </footer>
-              </aside>
             </div>
           </div>
         ) : null}
@@ -2045,94 +2149,90 @@ export default function OrderCreateManager({
                   </span>
                 </header>
 
-                <div
-                  className={
-                    giftWrapping
-                      ? "st-admin-order-create-v3__gift-toggle is-active"
-                      : "st-admin-order-create-v3__gift-toggle"
-                  }
+                <button
+                  type="button"
+                  className={giftWrapping
+                    ? "st-admin-order-create-v3__gift-toggle is-active"
+                    : "st-admin-order-create-v3__gift-toggle"}
+                  aria-pressed={giftWrapping}
+                  aria-label="Gift wrapping"
+                  onClick={() => setGiftWrapping((current) => !current)}
                 >
-                  <div className="st-admin-order-create-v3__gift-copy">
-                    <span>
-                      <Gift aria-hidden="true" />
+                  <span className="st-admin-order-create-v3__gift-copy">
+                    <span><Gift aria-hidden="true" /></span>
+                    <span className="st-admin-order-create-v7__gift-label">
+                      <strong>Gift wrapping</strong>
+                      <small>Optional wrapping for this order</small>
                     </span>
-
-                    <div>
-                      <strong>
-                        Gift wrapping
-                      </strong>
-
-                      <small>
-                        {giftWrapping
-                          ? "Gift wrap requested"
-                          : "No gift wrap"}
-                      </small>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={giftWrapping}
-                    className="st-admin-order-create-v3__switch"
-                    onClick={() =>
-                      setGiftWrapping(
-                        (current) =>
-                          !current,
-                      )
-                    }
-                    aria-label="Toggle gift wrapping"
-                  >
-                    <span className="st-admin-order-create-v3__switch-track">
-                      <span />
-                    </span>
-
-                    <small>
-                      {giftWrapping
-                        ? "On"
-                        : "Off"}
-                    </small>
-                  </button>
-                </div>
+                  </span>
+                  <span className="st-admin-order-create-v8__gift-switch" aria-hidden="true">
+                    <span className="st-admin-order-create-v8__gift-thumb" />
+                  </span>
+                </button>
               </section>
 
               <section className="st-admin-order-create-v2__detail-card">
                 <header>
-                  <strong>
-                    Coupon
-                  </strong>
-
-                  <span>
-                    Apply an optional
-                    valid customer
-                    coupon.
-                  </span>
+                  <strong>Coupon</strong>
+                  <span>Verify an eligible customer coupon before creating the order.</span>
                 </header>
-
-                <div className="st-admin-order-create-v2__field">
+                <div className="st-admin-order-create-v2__field st-admin-order-create-v11__coupon-control">
                   <input
                     type="text"
-                    value={
-                      couponCode ??
-                      ""
-                    }
-                    onChange={(
-                      event,
-                    ) =>
-                      setCouponCode(
-                        (
-                          event
-                            .currentTarget
-                            .value ??
-                          ""
-                        ).toUpperCase(),
-                      )
-                    }
+                    value={couponCode}
+                    onChange={(event) => {
+                      setCouponCode(event.currentTarget.value.toUpperCase());
+                      setAppliedCoupon(null);
+                      setCouponFeedback("");
+                      setFormError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        if (!isCheckingCoupon && !activeCoupon) applyCoupon();
+                      }
+                    }}
                     placeholder="Optional coupon code"
                     autoComplete="off"
                     spellCheck={false}
+                    aria-label="Coupon code"
                   />
+                  {activeCoupon ? (
+                    <button type="button" className="st-admin-order-create-v11__coupon-button is-remove"
+                      onClick={() => {
+                        setCouponCode("");
+                        setAppliedCoupon(null);
+                        setCouponFeedback("");
+                        setFormError("");
+                      }}>Remove</button>
+                  ) : (
+                    <button type="button" className="st-admin-order-create-v11__coupon-button"
+                      disabled={isCheckingCoupon || !couponCode.trim()}
+                      onClick={applyCoupon}>
+                      {isCheckingCoupon ? <Loader2 className="is-loading" aria-hidden="true" /> : null}
+                      {isCheckingCoupon ? "Checking" : "Apply"}
+                    </button>
+                  )}
                 </div>
+                {activeCoupon ? (
+                  <div className="st-admin-order-create-v11__coupon-result is-success" role="status">
+                    <Check aria-hidden="true" />
+                    <span>
+                      <strong>{activeCoupon.discountType === "percentage"
+                        ? `${activeCoupon.discountValue}% off`
+                        : `${money(activeCoupon.discountValue)} off`}</strong>
+                      {` · ${money(activeCoupon.discountAmount)} discount applied`}
+                    </span>
+                  </div>
+                ) : couponFeedback ? (
+                  <div className="st-admin-order-create-v11__coupon-result is-error" role="alert">
+                    {couponFeedback}
+                  </div>
+                ) : couponCode.trim() && appliedCoupon ? (
+                  <div className="st-admin-order-create-v11__coupon-result is-error" role="status">
+                    The customer or cart changed. Apply this coupon again.
+                  </div>
+                ) : null}
               </section>
             </div>
 
@@ -2182,6 +2282,11 @@ export default function OrderCreateManager({
                                 ? "is-active"
                                 : undefined
                             }
+                            aria-expanded={
+                              !useManualAddress &&
+                              selectedAddressId === address.id &&
+                              addressDetailsOpen
+                            }
                             onClick={() => {
                               setSelectedAddressId(
                                 address.id,
@@ -2189,6 +2294,14 @@ export default function OrderCreateManager({
 
                               setUseManualAddress(
                                 false,
+                              );
+
+                              setManualAddressExpanded(false);
+                              setAddressDetailsOpen(
+                                !useManualAddress &&
+                                selectedAddressId === address.id
+                                  ? !addressDetailsOpen
+                                  : false,
                               );
 
                               setFormError(
@@ -2224,6 +2337,10 @@ export default function OrderCreateManager({
                                   ", ",
                                 )}
                             </p>
+                            <span className="st-admin-order-create-v11__address-view">
+                              {selectedAddressId === address.id && addressDetailsOpen && !useManualAddress
+                                ? "Hide details" : "View details"}
+                            </span>
                           </button>
                         ),
                       )}
@@ -2240,31 +2357,96 @@ export default function OrderCreateManager({
                             true,
                           );
 
+                          setManualAddressExpanded(true);
+                          setAddressDetailsOpen(false);
+
                           setFormError(
                             "",
                           );
                         }}
                       >
-                        <Plus
-                          aria-hidden="true"
-                        />
-
-                        <strong>
-                          Enter another
-                          address
-                        </strong>
+                        <span className="st-admin-order-create-v11__address-plus"><Plus aria-hidden="true" /></span>
+                        <span className="st-admin-order-create-v11__address-add-copy">
+                          <strong>Add delivery address</strong>
+                          <small>Enter a new delivery location</small>
+                        </span>
                       </button>
                     </div>
+                    {selectedAddress && !useManualAddress ? (
+                      <div
+                        className={`st-admin-order-create-v12__address-reveal${addressDetailsOpen ? " is-open" : ""}`}
+                        aria-hidden={!addressDetailsOpen}
+                      >
+                        <div className="st-admin-order-create-v12__address-reveal-inner">
+                      <div className="st-admin-order-create-v11__address-details" role="region" aria-label="Selected delivery address details">
+                        <div className="st-admin-order-create-v11__address-details-heading">
+                          <MapPin aria-hidden="true" />
+                          <strong>Delivery address details</strong>
+                        </div>
+                        <dl>
+                          {([
+                            ["Country", selectedAddress.country],
+                            ["City", selectedAddress.city],
+                            ["Area", selectedAddress.area],
+                            ["Street address", selectedAddress.addressLine],
+                            ["Building", selectedAddress.building],
+                            ["Floor", selectedAddress.floor],
+                            ["Apartment", selectedAddress.apartment],
+                            ["Landmark", selectedAddress.landmark],
+                            ["Delivery notes", selectedAddress.deliveryInstructions],
+                          ] as [string, string][]).filter(([, value]) => Boolean(value?.trim())).map(([label, value]) => (
+                            <div key={label}>
+                              <dt>{label}</dt>
+                              <dd>{value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                        </div>
+                      </div>
+                    ) : null}
                   </>
                 ) : null}
 
-                {customerMode ===
+                {(customerMode === "guest" ||
+                (customerMode === "existing" &&
+                 selectedCustomer?.addresses.length === 0)) &&
+                !manualAddressExpanded ? (
+                  <div className="st-admin-order-create-v5__address-notice st-admin-order-create-v8__address-prompt">
+                    <MapPin aria-hidden="true" />
+                    <div>
+                      <strong>
+                        {customerMode === "guest"
+                          ? "Delivery address"
+                          : "No saved delivery addresses"}
+                      </strong>
+                      <span>Enter a delivery address for this order.</span>
+                    </div>
+                    <button
+                      type="button"
+                      className="st-admin-order-create-v8__add-address"
+                      onClick={() => {
+                        setUseManualAddress(true);
+                        setManualAddressExpanded(true);
+                        setFormError("");
+                      }}
+                    >
+                      <Plus aria-hidden="true" />
+                      Add address
+                    </button>
+                  </div>
+                ) : null}
+
+                {manualAddressExpanded && (
+customerMode ===
                   "guest" ||
                 useManualAddress ||
                 !selectedCustomer ||
                 selectedCustomer
                   .addresses.length ===
-                  0 ? (
+                  0
+                ) ? (
+                  <div className="st-admin-order-create-v8__address-reveal">
                   <div className="st-admin-order-create-v2__address-form">
                     <label>
                       <span>
@@ -2289,7 +2471,7 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="City"
+                          placeholder="e.g., Beirut"
                           autoComplete="address-level2"
                         />
                       </div>
@@ -2318,13 +2500,13 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Area"
+                          placeholder="e.g., Hamra"
                           autoComplete="address-level3"
                         />
                       </div>
                     </label>
 
-                    <label className="is-wide">
+                    <label>
                       <span>
                         Street address
                       </span>
@@ -2347,7 +2529,7 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Street, building or delivery location"
+                          placeholder="e.g., Hamra Street"
                           autoComplete="street-address"
                         />
                       </div>
@@ -2376,7 +2558,7 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Optional"
+                          placeholder="e.g., Cedar Building (optional)"
                         />
                       </div>
                     </label>
@@ -2404,7 +2586,7 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Optional"
+                          placeholder="e.g., 3 (optional)"
                         />
                       </div>
                     </label>
@@ -2432,7 +2614,7 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Optional"
+                          placeholder="e.g., 302 (optional)"
                         />
                       </div>
                     </label>
@@ -2460,10 +2642,11 @@ export default function OrderCreateManager({
                                 "",
                             )
                           }
-                          placeholder="Optional delivery instructions"
+                          placeholder="e.g., Call upon arrival (optional)"
                         />
                       </div>
                     </label>
+                  </div>
                   </div>
                 ) : null}
               </section>
@@ -2510,12 +2693,6 @@ export default function OrderCreateManager({
                 </header>
 
                 <div className="st-admin-order-create-v2__review-customer">
-                  <span className="st-admin-order-create-v2__customer-avatar">
-                    <UserRound
-                      aria-hidden="true"
-                    />
-                  </span>
-
                   <div className="st-admin-order-create-v3__review-customer-copy">
                     <strong>
                       {
@@ -2589,17 +2766,10 @@ export default function OrderCreateManager({
                     </dd>
                   </div>
 
-                  {couponCode.trim() ? (
+                  {activeCoupon ? (
                     <div>
-                      <dt>
-                        Coupon
-                      </dt>
-
-                      <dd>
-                        {
-                          couponCode
-                        }
-                      </dd>
+                      <dt>Coupon</dt>
+                      <dd>{activeCoupon.code}</dd>
                     </div>
                   ) : null}
 
@@ -2646,9 +2816,18 @@ export default function OrderCreateManager({
                         }
                       >
                         <span className="st-admin-order-create-v2__product-mark">
-                          <Package
-                            aria-hidden="true"
-                          />
+                          {Object.prototype.hasOwnProperty.call(photoByVariantId, line.variant.id) ? (
+                            <OrderProductPhoto
+                              imageUrl={photoByVariantId[line.variant.id] ?? null}
+                              productName={`${line.productName} — ${line.variant.name}`}
+                            />
+                          ) : (
+                            <span
+                              className="st-admin-order-create-v54__photo-loading"
+                              role="img"
+                              aria-label="Loading product photo"
+                            />
+                          )}
                         </span>
 
                         <div>
@@ -2717,15 +2896,19 @@ export default function OrderCreateManager({
                     </dd>
                   </div>
 
+                  {activeCoupon ? (
+                    <div className="st-admin-order-create-v11__review-discount">
+                      <dt>Coupon discount</dt>
+                      <dd>-{money(couponDiscount)}</dd>
+                    </div>
+                  ) : null}
                   <div className="is-final">
                     <dt>
                       Current total
                     </dt>
 
                     <dd>
-                      {money(
-                        subtotal,
-                      )}
+                      {money(Math.max(0, subtotal - couponDiscount))}
                     </dd>
                   </div>
                 </dl>
@@ -2740,6 +2923,251 @@ export default function OrderCreateManager({
               </section>
             </div>
           </div>
+        ) : null}
+      </div>
+
+        </div>
+
+        {step < 4 ? (
+        <aside
+          className="st-admin-order-create-v4__summary-rail"
+          aria-label="Order summary"
+        >
+          <div className="st-admin-order-create-v4__summary-card">
+            <header className="st-admin-order-create-v4__summary-header">
+              <div>
+
+                <h2>Order summary</h2>
+              </div>
+            </header>
+
+            <div className="st-admin-order-create-v4__summary-information">
+              <section className="st-admin-order-create-v4__summary-field">
+                <div className="st-admin-order-create-v5__summary-label-row">
+                  <span className="st-admin-order-create-v4__summary-label">
+                    CUSTOMER
+                  </span>
+
+                  {step > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => moveToStep(1)}
+                    >
+                      Edit
+                    </button>
+                  ) : null}
+                </div>
+                <strong>
+                  {customerMode === "existing"
+                    ? selectedCustomer
+                      ? customerName(selectedCustomer)
+                      : "Choose a customer"
+                    : reviewCustomerName || "Enter guest details"}
+            </strong>
+                <small>
+                  {customerMode === "existing"
+                    ? "Registered customer"
+                    : "Guest customer"}
+                </small>
+                {contextHasCustomer && reviewEmail ? (
+                  <small className="st-admin-order-create-v4__summary-contact">
+                    {reviewEmail}
+                  </small>
+                ) : null}
+                {contextHasCustomer && reviewPhone ? (
+                  <small className="st-admin-order-create-v4__summary-contact">
+                    {reviewPhone}
+                  </small>
+                ) : null}
+              </section>
+
+              <section className="st-admin-order-create-v4__summary-field">
+                <span className="st-admin-order-create-v4__summary-label">
+                  FULFILMENT
+                </span>
+                <strong>
+                  {fulfillment === "pickup"
+                    ? "Pick up in store"
+                    : "Delivery"}
+                </strong>
+                <small>
+                  {step < 3
+                    ? "Can be changed in order details"
+                    : reviewAddress || "Delivery address required"}
+                </small>
+                {step >= 3 && fulfillment === "delivery" &&
+                  reviewAddress ? (
+                    <small className="st-admin-order-create-v4__summary-contact">
+                      {reviewAddress}
+                    </small>
+                  ) : null}
+              </section>
+
+              <section className="st-admin-order-create-v4__summary-field">
+                <span className="st-admin-order-create-v4__summary-label">
+                  PAYMENT & EXTRAS
+                </span>
+                <div className="st-admin-order-create-v4__summary-pair">
+                  <span>Payment</span>
+                  <strong>
+                    {paymentStatus === "paid" ? "Paid" : "Unpaid"}
+                  </strong>
+                </div>
+                <div className="st-admin-order-create-v4__summary-pair">
+                  <span>Gift wrapping</span>
+                  <strong>{giftWrapping ? "Yes" : "No"}</strong>
+                </div>
+                {couponCode.trim() ? (
+                  <div className="st-admin-order-create-v4__summary-pair">
+                    <span>Coupon entered</span>
+                    <strong>{couponCode.trim()}</strong>
+                  </div>
+                ) : null}
+              </section>
+            </div>
+
+            <div className="st-admin-order-create-v4__summary-cart">
+<aside className="st-admin-order-create-v2__cart-panel">
+                <header>
+                  <div>
+                    <strong>
+                      Selected items
+                    </strong>
+
+                    <span>
+                      {itemCount}{" "}
+                      {itemCount ===
+                      1
+                        ? "item"
+                        : "items"}
+                    </span>
+                  </div>
+                </header>
+
+                {cartLines.length >
+                0 ? (
+                  <div className="st-admin-order-create-v2__cart-lines">
+                    {cartLines.map(
+                      (line) => (
+                        <div
+                          key={
+                            line.variant
+                              .id
+                          }
+                          className="st-admin-order-create-v2__cart-line"
+                        >
+                          <div className="st-admin-order-create-v2__cart-line-main">
+                            <strong>
+                              {
+                                line.productName
+                              }
+                            </strong>
+
+                            <span>
+                              {
+                                line.variant
+                                  .name
+                              }
+                            </span>
+
+                            <small>
+                              {money(
+                                variantPrice(
+                                  line.variant,
+                                ),
+                              )}{" "}
+                              each
+                            </small>
+                          </div>
+
+                          <div className="st-admin-order-create-v2__quantity">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setQuantity(
+                                  line
+                                    .variant
+                                    .id,
+                                  line.quantity -
+                                    1,
+                                )
+                              }
+                              aria-label={`Decrease ${line.productName}`}
+                            >
+                              <Minus
+                                aria-hidden="true"
+                              />
+                            </button>
+
+                            <span>
+                              {
+                                line.quantity
+                              }
+                            </span>
+
+                            <button
+                              type="button"
+                              disabled={
+                                line.quantity >=
+                                line
+                                  .variant
+                                  .stockQuantity
+                              }
+                              onClick={() =>
+                                setQuantity(
+                                  line
+                                    .variant
+                                    .id,
+                                  line.quantity +
+                                    1,
+                                )
+                              }
+                              aria-label={`Increase ${line.productName}`}
+                            >
+                              <Plus
+                                aria-hidden="true"
+                              />
+                            </button>
+                          </div>
+
+                          <strong className="st-admin-order-create-v2__cart-line-total">
+                            {money(
+                              variantPrice(
+                                line.variant,
+                              ) *
+                                line.quantity,
+                            )}
+                          </strong>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                ) : (
+                  <div className="st-admin-order-create-v2__cart-empty">
+                    <span>No products selected</span>
+                  </div>
+                )}
+
+                <footer>
+                  <span>
+                    Products subtotal
+                  </span>
+
+                  <strong>
+                    {money(
+                      subtotal,
+                    )}
+                  </strong>
+                </footer>
+              </aside>
+            </div>
+
+            <div className="st-admin-order-create-v4__summary-note">
+              The amount shown is the products subtotal. Delivery fees
+              and coupon discounts are calculated when the order is created.
+            </div>
+          </div>
+        </aside>
         ) : null}
       </div>
 
@@ -2770,18 +3198,6 @@ export default function OrderCreateManager({
             </button>
           )}
 
-          {formError ? (
-            <div
-              className="st-admin-order-create-v2__error"
-              role="alert"
-            >
-              <span aria-hidden="true" />
-
-              <strong>
-                {formError}
-              </strong>
-            </div>
-          ) : null}
         </div>
 
         {step < 4 ? (
@@ -2808,10 +3224,9 @@ export default function OrderCreateManager({
             onClick={submitOrder}
           >
             {isSubmitting ? (
-              <Loader2
-                aria-hidden="true"
-                className="is-loading"
-              />
+              <span className="st-admin-order-create-v22__spinner-wrap" aria-hidden="true">
+                <Loader2 className="st-admin-order-create-v22__spinner-icon" />
+              </span>
             ) : (
               <Check
                 aria-hidden="true"
@@ -2826,6 +3241,7 @@ export default function OrderCreateManager({
           </button>
         )}
       </footer>
-    </section>
+      </section>
+    </>
   );
 }
