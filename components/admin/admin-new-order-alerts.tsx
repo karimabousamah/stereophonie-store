@@ -273,6 +273,7 @@ export default function AdminNewOrderAlerts() {
         readOrderAlertPreferences(viewerId);
 
       if (
+        !preferences.soundEnabled ||
         preferences.volume === 0 ||
         (hasRung && !preferences.repeat)
       ) return;
@@ -304,12 +305,42 @@ export default function AdminNewOrderAlerts() {
     if (!soundEnabled) { setSoundNeedsActivation(false); return; }
     // A stored preference is not equivalent to browser audio permission.
     if (audioContextRef.current?.state !== "running") setSoundNeedsActivation(true);
-    const unlock = () => unlockAudio();
-    window.addEventListener("pointerdown", unlock, { passive: true });
+    const unlock = () => {
+      if (audioContextRef.current?.state !== "running") {
+        unlockAudio();
+      }
+    };
+
+    // Touch activation can occur on pointer release or click.
+    // Keep keyboard and mouse activation available as well.
+    // Recover previously initialized audio after Safari
+    // interruptions, app switching and page restoration.
+    const recoverAudio = () => {
+      if (document.visibilityState !== "visible") return;
+
+      const context = audioContextRef.current;
+
+      if (context && context.state !== "running") {
+        unlockAudio();
+      }
+    };
+
+    window.addEventListener("pointerup", unlock, { passive: true });
+    window.addEventListener("click", unlock, { passive: true });
     window.addEventListener("keydown", unlock);
+
+    window.addEventListener("focus", recoverAudio);
+    window.addEventListener("pageshow", recoverAudio);
+    document.addEventListener("visibilitychange", recoverAudio);
+
     return () => {
-      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("pointerup", unlock);
+      window.removeEventListener("click", unlock);
       window.removeEventListener("keydown", unlock);
+
+      window.removeEventListener("focus", recoverAudio);
+      window.removeEventListener("pageshow", recoverAudio);
+      document.removeEventListener("visibilitychange", recoverAudio);
     };
   }, [soundEnabled, unlockAudio]);
 
@@ -404,13 +435,6 @@ export default function AdminNewOrderAlerts() {
     if (next) {
       // The click itself unlocks audio in Safari; audition only outside a modal.
       unlockAudio(!displayed);
-      if (
-        readOrderAlertPreferences(viewerId).desktop &&
-        "Notification" in window &&
-        Notification.permission === "default"
-      ) {
-        void Notification.requestPermission().catch(() => {});
-      }
     } else {
       setSoundNeedsActivation(false);
     }

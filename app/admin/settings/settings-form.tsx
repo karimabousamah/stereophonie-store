@@ -25,6 +25,7 @@ import {
   readOrderAlertPreferences,
   saveOrderAlertPreferences,
   testOrderAlertSound,
+  getOrderAlertAudioContext,
 } from "@/components/admin/admin-order-alert-preferences";
 
 import { saveStoreSettings, type SaveSettingsResult } from "./actions";
@@ -854,17 +855,42 @@ export default function SettingsForm({
       setAudio(next);
       setPersonalError(false);
       setPersonalMessage("Preferences saved on this browser.");
+      return true;
     } catch {
       setAudio(readOrderAlertPreferences(viewerId));
       setPersonalError(true);
       setPersonalMessage(
         "Preferences could not be saved. Check browser storage permissions."
       );
+      return false;
+    }
+  }
+
+  function changeNewOrderSound(enabled: boolean) {
+    const saved = savePersonal({ soundEnabled: enabled });
+
+    if (!saved || !enabled) return;
+
+    // Resume directly from the administrator's interaction.
+    // System notification permission is not required.
+    try {
+      const context = getOrderAlertAudioContext();
+
+      if (context.state !== "running") {
+        void context.resume().catch(error => {
+          console.warn("Order audio activation failed:", error);
+        });
+      }
+    } catch {
+      setPersonalError(true);
+      setPersonalMessage(
+        "Sound preference saved. Tap Test sound to check audio playback."
+      );
     }
   }
 
   async function testSound() {
-    if (testing || !audio.soundEnabled || !audio.volume) return;
+    if (testing || !audio.volume) return;
 
     setTesting(true);
     setPersonalError(false);
@@ -1329,15 +1355,15 @@ export default function SettingsForm({
                   <input type="checkbox" data-st-admin-switch="true"
                     checked={audio.soundEnabled}
                     disabled={!ready}
-                    onChange={event => savePersonal({
-                      soundEnabled: event.target.checked,
-                    })} />
+                    onChange={event =>
+                      changeNewOrderSound(event.target.checked)
+                    } />
                 </Toggle>
 
                 <div className="sv2-volume">
                   <div className="sv2-volume-head">
                     <strong>Notification volume</strong>
-                    <span>{audio.soundEnabled ? audio.volume : 0}%</span>
+                    <span>{audio.volume}%</span>
                   </div>
 
                   <div className="sv2-volume-control">
@@ -1345,7 +1371,7 @@ export default function SettingsForm({
 
                     <input type="range" min={0} max={100} step={1}
                       aria-label="New order notification volume"
-                      disabled={!ready || !audio.soundEnabled}
+                      disabled={!ready}
                       value={audio.volume}
                       onChange={event => savePersonal({
                         volume: Number(event.target.value),
@@ -1356,13 +1382,15 @@ export default function SettingsForm({
 
                   <small>
                     100% is the maximum new-order chime volume.
-                    Muting does not disable visual order alerts.
+                    {audio.soundEnabled
+                      ? "Muting does not disable visual order alerts."
+                      : "Sound is off. Your preferred volume is preserved. You can still test the chime."}
                   </small>
 
                   <button type="button" className="sv2-button"
                     disabled={
                       !ready || testing ||
-                      !audio.soundEnabled || audio.volume === 0
+                      audio.volume === 0
                     }
                     onClick={testSound}>
                     {testing
@@ -1398,11 +1426,12 @@ export default function SettingsForm({
 
                 <div className="sv2-permission">
                   <div>
-                    <strong>Browser permission</strong>
+                    <strong>System notification permission</strong>
                     <small>
                       {permission === "granted" ? "Allowed" :
                         permission === "denied" ? "Blocked" :
-                        permission === "unsupported" ? "Unsupported" :
+                        permission === "unsupported"
+                          ? "Unavailable in this browser. Dashboard sound is independent." :
                         "Not yet granted"}
                     </small>
                   </div>

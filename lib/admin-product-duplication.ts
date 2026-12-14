@@ -34,110 +34,54 @@ export type DuplicateProductSnapshot = {
 const storagePrefix =
   "stereophonie:admin:duplicate-product:v1:";
 
-const excludedAttributes = new Set([
-  "image",
-  "images",
-  "image_id",
-  "image_ids",
-  "image_url",
-  "image_urls",
-  "photo",
-  "photos",
-  "photo_url",
-  "photo_urls",
-  "thumbnail",
-  "thumbnail_url",
-  "primary_image",
-  "primary_image_url",
-  "storage_path",
-  "configuration_image",
-  "configuration_image_url",
-  "sku",
-  "barcode",
-  "regular_price",
-  "sale_price",
-  "stock_quantity",
-  "low_stock_threshold",
-]);
+/*
+ * ADMIN V94.7 — Organization-only duplication.
+ *
+ * Retain only brand, category and subcategory selections.
+ * Never retain information from the source configuration.
+ */
 
-function copyAttributes(
-  attributes: Record<string, string>,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(attributes ?? {}).filter(([key, value]) => {
-      const normalized = key
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "_")
-        .replace(/^_+|_+$/g, "");
-
-      return (
-        typeof value === "string" &&
-        !excludedAttributes.has(normalized)
-      );
-    }),
-  );
-}
+type ProductOrganization = Pick<
+  DuplicateInput,
+  "brandId" | "categoryIds" | "subcategoryIds"
+>;
 
 export function createDuplicateProductSnapshot(
-  input: DuplicateInput,
+  input: ProductOrganization,
   createId: () => string = () => crypto.randomUUID(),
 ): DuplicateProductSnapshot {
-  const ordered = [...input.variants].sort(
-    (first, second) =>
-      Number(first.display_position ?? 0) -
-      Number(second.display_position ?? 0),
-  );
-
-  const variants: AdminElectronicsVariant[] =
-    ordered.map((variant, index) => ({
-      clientId: createId(),
-      id: null,
-      variant_name: "",
-      display_position: index,
-      attributes: copyAttributes(variant.attributes),
-      sku: "",
-      barcode: "",
-      regular_price: "",
-      sale_price: "",
-      stock_quantity: "",
-      low_stock_threshold: 1,
-      availability_status:
-        variant.availability_status === "coming_soon" ||
-        variant.availability_status === "ask_for_price"
-          ? variant.availability_status
-          : "in_stock",
-    }));
-
-  if (variants.length === 0) {
-    variants.push({
-      clientId: createId(),
-      id: null,
-      variant_name: "",
-      display_position: 0,
-      attributes: {},
-      sku: "",
-      barcode: "",
-      regular_price: "",
-      sale_price: "",
-      stock_quantity: "",
-      low_stock_threshold: 1,
-      availability_status: "in_stock",
-    });
-  }
-
   return {
-    name: input.name,
-    description: input.description,
+    name: "",
+    description: "",
+
     brandId: input.brandId,
     categoryIds: [...new Set(input.categoryIds)],
     subcategoryIds: [...new Set(input.subcategoryIds)],
+
     placement: {
-      featured: Boolean(input.placement.featured),
-      trending: Boolean(input.placement.trending),
-      newArrival: Boolean(input.placement.newArrival),
+      featured: false,
+      trending: false,
+      newArrival: false,
     },
-    variants,
+
+    // Use a fresh blank configuration, equivalent
+    // to starting a normal new product.
+    variants: [
+      {
+        clientId: createId(),
+        id: null,
+        variant_name: "",
+        display_position: 0,
+        attributes: {},
+        sku: "",
+        barcode: "",
+        regular_price: "",
+        sale_price: "",
+        stock_quantity: 0,
+        low_stock_threshold: 1,
+        availability_status: "in_stock",
+      },
+    ],
   };
 }
 
@@ -145,7 +89,11 @@ export function openDuplicateProduct(
   input: DuplicateInput,
 ): void {
   const token = crypto.randomUUID();
-  const snapshot = createDuplicateProductSnapshot(input);
+  const snapshot: ProductOrganization = {
+    brandId: input.brandId,
+    categoryIds: [...new Set(input.categoryIds)],
+    subcategoryIds: [...new Set(input.subcategoryIds)],
+  };
 
   const tab = window.open("about:blank", "_blank");
 
@@ -200,8 +148,6 @@ export function readDuplicateProduct(
 
   if (
     !snapshot ||
-    typeof snapshot.name !== "string" ||
-    typeof snapshot.description !== "string" ||
     typeof snapshot.brandId !== "string" ||
     !Array.isArray(snapshot.categoryIds) ||
     !snapshot.categoryIds.every(
@@ -210,14 +156,6 @@ export function readDuplicateProduct(
     !Array.isArray(snapshot.subcategoryIds) ||
     !snapshot.subcategoryIds.every(
       (id: unknown) => typeof id === "string",
-    ) ||
-    !snapshot.placement ||
-    typeof snapshot.placement !== "object" ||
-    !Array.isArray(snapshot.variants) ||
-    !snapshot.variants.every(
-      (variant: unknown) =>
-        variant !== null &&
-        typeof variant === "object",
     )
   ) {
     throw new Error("The duplicate information is invalid.");

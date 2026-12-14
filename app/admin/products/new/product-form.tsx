@@ -1,5 +1,7 @@
 "use client";
 
+import "./duplicate-product-loading.css";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
@@ -171,9 +173,68 @@ export default function ProductForm(props: ProductFormProps) {
 
   if (!loaded || loaded.token !== token) {
     return (
-      <p role="status" aria-live="polite">
-        Preparing duplicate product...
-      </p>
+      <div
+        className="st-duplicate-loading"
+        ref={positionDuplicateLoading}
+      >
+        <span
+          className="st-duplicate-loading__accessible-status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          Preparing duplicate product. Setting up your new product editor.
+        </span>
+
+        <div
+          className="st-duplicate-loading__card"
+          aria-hidden="true"
+        >
+          <div
+            className="st-duplicate-loading__visual"
+            aria-hidden="true"
+          >
+            <span className="st-duplicate-loading__ring" />
+            <svg
+              viewBox="0 0 48 48"
+              fill="none"
+              className="st-duplicate-loading__icon"
+            >
+              <rect
+                x="10" y="8" width="21" height="27" rx="4"
+                stroke="currentColor" strokeWidth="1.6"
+                opacity=".42"
+              />
+              <rect
+                x="17" y="15" width="21" height="27" rx="4"
+                fill="white"
+                stroke="currentColor" strokeWidth="1.7"
+              />
+              <path
+                d="M23 23H32 M23 28H32 M23 33H29"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+
+          <div className="st-duplicate-loading__title">
+            Preparing duplicate product
+          </div>
+
+          <div className="st-duplicate-loading__description">
+            Setting up your new product editor.
+          </div>
+
+          <div
+            className="st-duplicate-loading__progress"
+            aria-hidden="true"
+          >
+            <span />
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -1834,4 +1895,45 @@ function ProductFormEditor({
     </div>
     </div>
   );
+}
+
+
+/**
+ * Center the duplicate loader within the available admin workspace.
+ * The sidebar and page header remain untouched.
+ */
+function positionDuplicateLoading(node: HTMLDivElement | null) {
+  if (!node) return;
+
+  const measure = () => {
+    const top = node.getBoundingClientRect().top;
+
+    const viewportBottom = window.visualViewport
+      ? window.visualViewport.offsetTop +
+        window.visualViewport.height
+      : window.innerHeight;
+
+    const availableHeight = Math.max(
+      0,
+      viewportBottom - Math.max(0, top)
+    );
+
+    node.style.setProperty(
+      "--st-duplicate-workspace-height",
+      `${availableHeight}px`
+    );
+  };
+
+  measure();
+
+  const frame = window.requestAnimationFrame(measure);
+
+  window.addEventListener("resize", measure);
+  window.visualViewport?.addEventListener("resize", measure);
+
+  return () => {
+    window.cancelAnimationFrame(frame);
+    window.removeEventListener("resize", measure);
+    window.visualViewport?.removeEventListener("resize", measure);
+  };
 }

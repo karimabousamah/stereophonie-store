@@ -99809,8 +99809,7 @@ form.st3-ai-composer.st3-ai-composer:focus-within {
     position:
       relative !important;
 
-    right:
-      -14px !important;
+    right: 0 !important;
 
     transform:
       none !important;
@@ -99841,8 +99840,7 @@ form.st3-ai-composer.st3-ai-composer:focus-within {
   .st-filter-v4
   form.st-filter-v4__search
   > button.st-filter-v4__search-button:active {
-    right:
-      -14px !important;
+    right: 0 !important;
 
     transform:
       none !important;
@@ -102674,3 +102672,127 @@ html body
 }
 
 /* === ST RESPONSIVE PRODUCT CARD TEXT SPACE V1 END === */
+
+
+/* ==========================================================
+   ST STOREFRONT SEARCH STABLE GEOMETRY V1
+   ========================================================== */
+
+/*
+ * Four permanent grid positions:
+ *
+ * 1. Search icon
+ * 2. Search input
+ * 3. Clear button OR loading spinner
+ * 4. Existing mustard Search button
+ *
+ * The third column remains reserved when empty.
+ * Search button visual styling is intentionally unchanged.
+ */
+
+html body .st-filter-v4 form.st-filter-v4__search {
+  display: grid !important;
+
+  grid-template-columns:
+    auto minmax(0, 1fr) 24px auto !important;
+
+  grid-auto-flow: row !important;
+  align-items: center !important;
+}
+
+html body .st-filter-v4
+form.st-filter-v4__search > svg:first-child {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-self: center;
+}
+
+html body .st-filter-v4
+form.st-filter-v4__search > input {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+
+  box-sizing: border-box !important;
+
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body .st-filter-v4
+form.st-filter-v4__search >
+:is(
+  .st-filter-v4__clear-search,
+  .st-filter-v4__search-loader
+) {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+
+  justify-self: center !important;
+  align-self: center !important;
+
+  box-sizing: border-box !important;
+
+  max-width: 24px !important;
+  min-width: 0 !important;
+
+  margin-inline: 0 !important;
+}
+
+html body .st-filter-v4
+form.st-filter-v4__search
+> button.st-filter-v4__search-button,
+
+html body .st-filter-v4
+form.st-filter-v4__search
+> button.st-filter-v4__search-button:hover,
+
+html body .st-filter-v4
+form.st-filter-v4__search
+> button.st-filter-v4__search-button:focus,
+
+html body .st-filter-v4
+form.st-filter-v4__search
+> button.st-filter-v4__search-button:focus-visible,
+
+html body .st-filter-v4
+form.st-filter-v4__search
+> button.st-filter-v4__search-button:active {
+  grid-column: 4 !important;
+  grid-row: 1 !important;
+
+  justify-self: end !important;
+  align-self: center !important;
+
+  position: relative !important;
+  left: auto !important;
+  right: 0 !important;
+
+  margin-inline: 0 !important;
+
+  transform: none !important;
+  translate: none !important;
+  scale: 1 !important;
+
+  flex-shrink: 0 !important;
+}
+
+/* Preserve the existing compact mobile button dimensions.
+   Only the accessory column becomes slightly narrower. */
+
+@media (max-width: 480px) {
+  html body .st-filter-v4 form.st-filter-v4__search {
+    grid-template-columns:
+      auto minmax(0, 1fr) 20px auto !important;
+  }
+
+  html body .st-filter-v4
+  form.st-filter-v4__search >
+  :is(
+    .st-filter-v4__clear-search,
+    .st-filter-v4__search-loader
+  ) {
+    max-width: 20px !important;
+  }
+}
+
+/* END ST STOREFRONT SEARCH STABLE GEOMETRY V1 */

@@ -28,9 +28,9 @@ export const adminRelease = {
     },
     {
       icon: "duplicate",
-      title: "Duplicate products instantly",
+      title: "Reuse product organization instantly",
       description:
-        "Create a new product from an existing one while retaining descriptions, categories, brands, specifications and configuration options. Prices, stock, barcodes, SKUs and photos start fresh.",
+        "Create a new product with the same brand, categories and subcategories as an existing product. All other information starts fresh.",
     },
     {
       icon: "images",

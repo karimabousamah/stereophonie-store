@@ -2,6 +2,10 @@
 
 let barcodeScannerAudioContext: AudioContext | null = null;
 
+// Prevent delayed priming or fallback promises from
+// interfering with a newer successful barcode scan.
+let barcodeAudioGeneration = 0;
+
 let barcodeScannerAudio:
   | HTMLAudioElement
   | null = null;
@@ -32,6 +36,8 @@ export function primeBarcodeScannerAudio() {
     return;
   }
 
+  const generation = ++barcodeAudioGeneration;
+
   /*
    * PRIMARY SAFARI / IPAD PATH
    *
@@ -58,12 +64,14 @@ export function primeBarcodeScannerAudio() {
       if (playPromise) {
         void playPromise
           .then(() => {
+            if (generation !== barcodeAudioGeneration) return;
             audio.pause();
             audio.currentTime = 0;
             audio.volume =
               intendedVolume;
           })
           .catch(() => {
+            if (generation !== barcodeAudioGeneration) return;
             audio.volume =
               intendedVolume;
           });
@@ -87,16 +95,26 @@ export function primeBarcodeScannerAudio() {
       barcodeScannerAudioContext.state ===
         "closed"
     ) {
+      type AudioWindow = Window & {
+        webkitAudioContext?: typeof AudioContext;
+      };
+
+      const AudioConstructor =
+        window.AudioContext ||
+        (window as AudioWindow).webkitAudioContext;
+
+      if (!AudioConstructor) return;
+
       barcodeScannerAudioContext =
-        new AudioContext();
+        new AudioConstructor();
     }
 
     const context =
       barcodeScannerAudioContext;
 
     if (
-      context.state ===
-      "suspended"
+      context.state !==
+      "running"
     ) {
       void context
         .resume()
@@ -109,7 +127,10 @@ export function primeBarcodeScannerAudio() {
   }
 }
 
-function playBarcodeScannerWebAudioFallback() {
+function playBarcodeScannerWebAudioFallback(
+  generation: number
+) {
+  if (generation !== barcodeAudioGeneration) return;
   const context =
     barcodeScannerAudioContext;
 
@@ -121,6 +142,11 @@ function playBarcodeScannerWebAudioFallback() {
   }
 
   const play = () => {
+    if (
+      generation !== barcodeAudioGeneration ||
+      context.state !== "running"
+    ) return;
+
     try {
       const now =
         context.currentTime;
@@ -195,13 +221,22 @@ function playBarcodeScannerWebAudioFallback() {
     }
   };
 
-  if (
-    context.state ===
-    "suspended"
-  ) {
+  if (context.state !== "running") {
+    const requestedAt = performance.now();
+
     void context
       .resume()
-      .then(play)
+      .then(() => {
+        // A scanner beep is immediate feedback.
+        // Do not play a stale beep after the device wakes.
+        if (
+          performance.now() - requestedAt <= 600 &&
+          generation === barcodeAudioGeneration &&
+          context.state === "running"
+        ) {
+          play();
+        }
+      })
       .catch(() => {});
 
     return;
@@ -211,6 +246,8 @@ function playBarcodeScannerWebAudioFallback() {
 }
 
 export function playBarcodeScannerBeep() {
+  const generation = ++barcodeAudioGeneration;
+
   try {
     const audio =
       ensureBarcodeScannerAudio();
@@ -225,7 +262,7 @@ export function playBarcodeScannerBeep() {
 
       if (playPromise) {
         void playPromise.catch(() => {
-          playBarcodeScannerWebAudioFallback();
+          playBarcodeScannerWebAudioFallback(generation);
         });
       }
 
@@ -235,6 +272,6 @@ export function playBarcodeScannerBeep() {
     // Fall through to Web Audio.
   }
 
-  playBarcodeScannerWebAudioFallback();
+  playBarcodeScannerWebAudioFallback(generation);
 }
 
