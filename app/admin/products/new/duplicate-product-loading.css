@@ -1,16 +1,24 @@
 /* Scoped Admin V2 duplicate product preparation state. */
 
 html body .st3-admin .st-duplicate-loading {
-  position: relative;
+  position: relative !important;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  width: 100%;
 
-  min-height: var(
-    --st-duplicate-workspace-height,
-    calc(100dvh - 120px)
-  );
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+
+  width: 100% !important;
+  height: calc(100dvh - 65px);
+  min-height: 0;
+
+  z-index: 20;
+  overflow: hidden;
+  transform: none !important;
+  transition: none !important;
 
   padding: 24px 16px;
   margin: 0;
@@ -52,7 +60,7 @@ html body .st3-admin
   border-radius: 16px;
   box-shadow: 0 8px 28px rgba(25, 30, 36, .035);
   text-align: center;
-  animation: st-duplicate-enter 240ms ease-out both;
+  animation: none;
 }
 
 .st3-admin .st-duplicate-loading__visual {
@@ -121,16 +129,7 @@ html body .st3-admin
   animation: st-duplicate-progress 1.35s ease-in-out infinite;
 }
 
-@keyframes st-duplicate-enter {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+
 
 @keyframes st-duplicate-rotate {
   to { transform: rotate(360deg); }
@@ -167,4 +166,54 @@ html body .st3-admin
   .st3-admin .st-duplicate-loading__progress > span {
     left: 31%;
   }
+}
+
+
+
+/* CSS-first duplicate loader: stable before hydration. */
+@media (max-width: 760px) {
+  html body .st3-admin .st-duplicate-loading {
+    width: 100% !important;
+    height: calc(100dvh - 57px);
+  }
+}
+
+html body .st3-admin
+.st-duplicate-loading__card {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+/* Duplicate loader workspace centering.
+   Only active while the duplicate loader is present. */
+
+html body .st3-admin
+.st3-admin-main:has(.st-duplicate-loading) {
+  padding-block: 0 !important;
+  min-height: 0 !important;
+}
+
+html body .st3-admin
+.st-admin-product-editor-page-shell:has(
+  .st-duplicate-loading
+) {
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+  min-height: 0 !important;
+}
+
+html body .st3-admin
+.st-admin-product-editor-page-shell:has(
+  .st-duplicate-loading
+) > .mx-auto {
+  width: 100% !important;
+  max-width: none !important;
+  padding-block: 0 !important;
+  margin-block: 0 !important;
+}
+
+html body .st3-admin .st-duplicate-loading {
+  margin: 0 !important;
+  place-items: center !important;
 }

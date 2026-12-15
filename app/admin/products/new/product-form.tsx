@@ -4,6 +4,7 @@ import "./duplicate-product-loading.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { useLayoutEffect } from "react";
 import {
   AlertCircle,
   ArrowRight,
@@ -122,7 +123,7 @@ export default function ProductForm(props: ProductFormProps) {
     error?: string;
   } | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!token) return;
 
     try {
@@ -173,10 +174,7 @@ export default function ProductForm(props: ProductFormProps) {
 
   if (!loaded || loaded.token !== token) {
     return (
-      <div
-        className="st-duplicate-loading"
-        ref={positionDuplicateLoading}
-      >
+      <div className="st-duplicate-loading">
         <span
           className="st-duplicate-loading__accessible-status"
           role="status"
@@ -1895,45 +1893,4 @@ function ProductFormEditor({
     </div>
     </div>
   );
-}
-
-
-/**
- * Center the duplicate loader within the available admin workspace.
- * The sidebar and page header remain untouched.
- */
-function positionDuplicateLoading(node: HTMLDivElement | null) {
-  if (!node) return;
-
-  const measure = () => {
-    const top = node.getBoundingClientRect().top;
-
-    const viewportBottom = window.visualViewport
-      ? window.visualViewport.offsetTop +
-        window.visualViewport.height
-      : window.innerHeight;
-
-    const availableHeight = Math.max(
-      0,
-      viewportBottom - Math.max(0, top)
-    );
-
-    node.style.setProperty(
-      "--st-duplicate-workspace-height",
-      `${availableHeight}px`
-    );
-  };
-
-  measure();
-
-  const frame = window.requestAnimationFrame(measure);
-
-  window.addEventListener("resize", measure);
-  window.visualViewport?.addEventListener("resize", measure);
-
-  return () => {
-    window.cancelAnimationFrame(frame);
-    window.removeEventListener("resize", measure);
-    window.visualViewport?.removeEventListener("resize", measure);
-  };
 }
