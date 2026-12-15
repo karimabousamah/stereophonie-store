@@ -1,3 +1,4 @@
+import CortexDocumentStartup from "@/components/admin/cortex-document-startup";
 import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 
@@ -138,6 +139,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body>
+        <CortexDocumentStartup />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

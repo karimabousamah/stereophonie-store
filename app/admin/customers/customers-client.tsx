@@ -378,7 +378,7 @@ export default function CustomersClient({ customers, dataError, activityCutoff }
                   <div><dt>Phone number</dt><dd>{selected.phone
                     ? <a href={`tel:${selected.phone.replace(/[^\d+]/g, "")}`}>{selected.phone}</a>
                     : "Not provided"}</dd></div>
-                  <div><dt>Saved addresses</dt><dd>{selected.addressCount}</dd></div>
+                  <div className="is-full"><dt>Saved addresses</dt><dd>{selected.addressCount}</dd></div>
                   <div className="is-full"><dt>Default delivery address</dt><dd>{selected.defaultAddress ?? "No saved address"}</dd></div>
                 </dl>
               </section>

@@ -1,5 +1,6 @@
 "use client";
 
+import AdminCortexStartup from "./admin-cortex-startup";
 import type { ElementType, ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -12,7 +13,6 @@ import {
   Bell,
   BellRing,
   ChevronRight,
-  CircleUserRound,
   ExternalLink,
   Home,
   LayoutDashboard,
@@ -210,11 +210,22 @@ export default function AdminShell({
     <div className="st3-admin-shell min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
       <div className="st3-admin-shell-grid relative min-h-screen">
         <aside className="st3-admin-sidebar fixed inset-y-0 left-0 z-40 flex h-screen w-[280px] flex-col border-r border-black/[0.08] bg-white">
-          <div className="border-b border-black/[0.08] px-6 py-5">
-            <Link
-              href="/admin"
+          <div className="st-admin-aligned-header border-b border-black/[0.08] px-6 py-5">
+            <button
+              type="button"
               className="st-admin-sidebar-brand"
-              aria-label="Stereophonie administration"
+              aria-label="Refresh current admin page"
+              title="Refresh current page"
+              onClick={() => window.location.reload()}
+              style={{
+                background: "transparent",
+                border: 0,
+                padding: 0,
+                cursor: "pointer",
+                textAlign: "left",
+                font: "inherit",
+                color: "inherit",
+              }}
             >
               <img
                 src="/brand/stereophonie-store-logo.png"
@@ -223,18 +234,18 @@ export default function AdminShell({
               />
 
               <span className="st-admin-sidebar-brand__subtitle">
-                Commerce administration
+                Powered by <strong className="st-admin-powered-by-cortex">CORTEX</strong>
               </span>
-            </Link>
+            </button>
           </div>
 
           <AdminNavigation pathname={pathname} />
 
-          <div className="border-t border-black/[0.08] p-4">
+          <div className="st-admin-aligned-footer border-t border-black/[0.08] p-4" data-admin-role={role}>
             <Link
               href="/"
               target="_blank"
-              className="group mb-3 flex items-center justify-between rounded-2xl border border-black/[0.09] bg-[#f7f7f8] px-4 py-3 text-sm text-black/55 transition hover:border-black/20 hover:bg-[#f1f1f2] hover:text-black"
+              className="group flex items-center justify-between rounded-2xl border border-black/[0.09] bg-[#f7f7f8] px-4 py-3 text-sm text-black/55 transition hover:border-black/20 hover:bg-[#f1f1f2] hover:text-black"
             >
               <span className="flex items-center gap-3">
                 <Store className="h-[18px] w-[18px]" />
@@ -244,19 +255,8 @@ export default function AdminShell({
               <ExternalLink className="h-4 w-4 opacity-40 transition group-hover:opacity-100" />
             </Link>
 
-            <div className="flex items-center gap-3 px-2 py-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-black/[0.10] bg-[#f4f4f5]">
-                <CircleUserRound className="h-5 w-5 text-black/60" />
-              </div>
+            <AdminCortexStartup />
 
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">Administrator</p>
-
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-black/35">
-                  {role}
-                </p>
-              </div>
-            </div>
           </div>
         </aside>
 

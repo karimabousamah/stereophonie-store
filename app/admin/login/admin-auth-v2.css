@@ -1,0 +1,514 @@
+/* ADMIN AUTHENTICATION — V2 */
+
+#st-admin-auth-v2 {
+  --auth-bg: #f4f5f6;
+  --auth-surface: #ffffff;
+  --auth-ink: #25292d;
+  --auth-muted: #737a82;
+  --auth-border: #dce0e4;
+
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--auth-bg) !important;
+  color: var(--auth-ink) !important;
+  font-family: inherit;
+}
+
+#st-admin-auth-v2 *,
+#st-admin-auth-v2 *::before,
+#st-admin-auth-v2 *::after {
+  box-sizing: border-box;
+}
+
+
+
+
+
+
+
+#st-admin-auth-v2 .authv2-workspace {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 38px 20px;
+}
+
+#st-admin-auth-v2 .authv2-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 28px;
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  background: var(--auth-surface);
+  box-shadow: 0 5px 24px rgba(35,40,45,.045);
+}
+
+#st-admin-auth-v2 .authv2-eyebrow {
+  margin: 0 0 8px;
+  color: #767d84;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 1.3px;
+}
+
+#st-admin-auth-v2 h1 {
+  margin: 0 !important;
+  font-size: clamp(24px,5vw,29px) !important;
+  font-weight: 650 !important;
+  letter-spacing: -1px !important;
+  line-height: 1.15 !important;
+  color: #25292d !important;
+}
+
+#st-admin-auth-v2 .authv2-description {
+  margin: 11px 0 0;
+  color: #737a82;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+#st-admin-auth-v2 .authv2-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 25px;
+}
+
+#st-admin-auth-v2 .authv2-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+#st-admin-auth-v2 .authv2-field > label {
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #34393e !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
+#st-admin-auth-v2 .authv2-input-shell {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  min-height: 47px;
+  padding: 0 12px;
+  border: 1px solid #dce0e4;
+  border-radius: 6px;
+  background: #f8f9fa;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+#st-admin-auth-v2
+.authv2-input-shell > svg {
+  flex: 0 0 17px;
+  color: #858c93;
+}
+
+html body #st-admin-auth-v2 .authv2-input-shell:focus-within {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: #262a2e !important;
+  box-shadow: inset 0 0 0 1px #262a2e !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  background: #ffffff !important;
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  filter: none !important;
+}
+
+#st-admin-auth-v2 .authv2-input-shell input {
+  flex: 1;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 45px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #262a2e !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+#st-admin-auth-v2 input::placeholder {
+  color: #939aa1;
+  opacity: 1;
+}
+
+#st-admin-auth-v2 .authv2-password-toggle {
+  display: grid !important;
+  place-items: center;
+  flex: 0 0 29px;
+  width: 29px !important;
+  height: 29px !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: #717980 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+#st-admin-auth-v2 .authv2-password-toggle:hover:not(:disabled) {
+  background: transparent !important;
+  color: #262a2e !important;
+  box-shadow: none !important;
+}
+
+#st-admin-auth-v2 input.authv2-code {
+  display: block;
+  width: 100% !important;
+  height: 64px !important;
+  padding: 0 0 0 .35em !important;
+  border: 1px solid #dce0e4 !important;
+  border-radius: 7px !important;
+  background: #f8f9fa !important;
+  color: #262a2e !important;
+  font-size: clamp(23px,5vw,30px) !important;
+  font-weight: 600 !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .35em !important;
+  text-align: center;
+  outline: none !important;
+  transition:
+    box-shadow 150ms ease,
+    border-color 150ms ease;
+}
+
+html body #st-admin-auth-v2
+input.authv2-code:is(:focus, :focus-visible) {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: #262a2e !important;
+  box-shadow: inset 0 0 0 1px #262a2e !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  background: #ffffff !important;
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  filter: none !important;
+}
+
+#st-admin-auth-v2 .authv2-field-help {
+  margin: 0;
+  color: #838a91;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+#st-admin-auth-v2 button.authv2-submit {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-height: 47px !important;
+  padding: 12px 18px !important;
+  border: 1px solid #262a2e !important;
+  border-radius: 6px !important;
+  background: #262a2e !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+#st-admin-auth-v2 button.authv2-submit::before,
+#st-admin-auth-v2 button.authv2-submit::after {
+  content: none !important;
+}
+
+#st-admin-auth-v2
+button.authv2-submit:hover:not(:disabled) {
+  background: #41464b !important;
+  border-color: #41464b !important;
+}
+
+#st-admin-auth-v2
+button.authv2-submit:disabled {
+  background: #858b91 !important;
+  border-color: #858b91 !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+#st-admin-auth-v2
+button.authv2-submit[aria-busy="true"] {
+  cursor: wait !important;
+  background: #3f454a !important;
+  border-color: #3f454a !important;
+}
+
+#st-admin-auth-v2 .authv2-spinner {
+  flex: 0 0 18px;
+  animation: adminAuthV2Spin .8s linear infinite;
+}
+
+@keyframes adminAuthV2Spin {
+  to { transform: rotate(360deg); }
+}
+
+
+#st-admin-auth-v2 .authv2-back {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 550;
+  color: #646c73;
+  text-decoration: none;
+}
+
+#st-admin-auth-v2 a.authv2-back:hover {
+  color: #262a2e;
+}
+
+#st-admin-auth-v2 .authv2-back.is-disabled {
+  opacity: .45;
+}
+
+#st-admin-auth-v2 .authv2-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px solid #e7caca;
+  border-radius: 6px;
+  color: #903b3b;
+  background: #fdf6f6;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#st-admin-auth-v2 .authv2-error-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-weight: 650;
+}
+
+#st-admin-auth-v2 .authv2-error p {
+  margin: 4px 0 0;
+}
+
+
+#st-admin-auth-v2 .authv2-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px clamp(20px,4vw,48px);
+  color: #858b91;
+  font-size: 11px;
+}
+
+#st-admin-auth-v2 button:focus-visible,
+#st-admin-auth-v2 a:focus-visible {
+  outline: 2px solid #60676e !important;
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+
+
+  #st-admin-auth-v2 .authv2-workspace {
+    padding: 24px 16px;
+  }
+
+  #st-admin-auth-v2 .authv2-card {
+    padding: 22px;
+  }
+
+  #st-admin-auth-v2 .authv2-footer {
+    justify-content: center;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #st-admin-auth-v2 * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ADMIN AUTH V2 — stationary controls */
+
+html body #st-admin-auth-v2
+button:is(.authv2-submit, .authv2-password-toggle),
+
+html body #st-admin-auth-v2
+button:is(.authv2-submit, .authv2-password-toggle):is(
+  :hover, :active, :focus, :focus-visible, :disabled
+) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  box-shadow: none !important;
+  transition-property:
+    background-color, border-color, color !important;
+}
+
+html body #st-admin-auth-v2
+button:is(.authv2-submit, .authv2-password-toggle)
+:is(svg, span):not(.authv2-spinner) {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+  transition: color 150ms ease !important;
+}
+
+/* Password visibility: icon-only interaction. */
+
+html body #st-admin-auth-v2
+button.authv2-password-toggle,
+
+html body #st-admin-auth-v2
+button.authv2-password-toggle:is(
+  :hover, :active, :focus, :focus-visible, :disabled
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  transition: color 150ms ease !important;
+}
+
+html body #st-admin-auth-v2
+button.authv2-password-toggle::before,
+
+html body #st-admin-auth-v2
+button.authv2-password-toggle::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body #st-admin-auth-v2
+button.authv2-password-toggle svg {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* One active field shell, without duplicate focus effects. */
+
+html body #st-admin-auth-v2 .authv2-input-shell {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+html body #st-admin-auth-v2
+.authv2-input-shell input:is(
+  :hover, :active, :focus, :focus-visible
+) {
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+
+/* Spinner is deliberately excluded from movement protection. */
+
+html body #st-admin-auth-v2
+button.authv2-submit svg.authv2-spinner {
+  animation: adminAuthV2StationarySpin
+    .8s linear infinite !important;
+}
+
+@keyframes adminAuthV2StationarySpin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #st-admin-auth-v2
+  button.authv2-submit svg.authv2-spinner {
+    animation: none !important;
+  }
+
+  html body #st-admin-auth-v2 button {
+    transition: none !important;
+  }
+}
+
+
+/* ADMIN AUTH V2 — stationary back link */
+
+html body #st-admin-auth-v2 a.authv2-back,
+html body #st-admin-auth-v2 a.authv2-back:is(
+  :hover, :active, :focus, :focus-visible
+) {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  animation: none !important;
+  transition: color 150ms ease !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+}
+
+html body #st-admin-auth-v2 a.authv2-back svg,
+html body #st-admin-auth-v2 a.authv2-back:hover svg,
+html body #st-admin-auth-v2 a.authv2-back:active svg {
+  position: static !important;
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+  animation: none !important;
+  transition: color 150ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #st-admin-auth-v2 a.authv2-back,
+  html body #st-admin-auth-v2 a.authv2-back svg {
+    transition: none !important;
+  }
+}

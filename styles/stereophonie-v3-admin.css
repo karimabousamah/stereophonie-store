@@ -97993,11 +97993,16 @@ html body #st-order-detail-v2 .st-order-detail-v2__badge.is-gift {
   box-shadow: 0 0 0 2px rgba(151, 92, 214, .045) !important;
 }
 html body #st-order-detail-v2 .st-order-detail-v2__gift[data-admin-gift-wrap-request="true"] {
+  align-items: center !important;
   border: 1px solid rgba(148, 93, 215, .32) !important;
   background: linear-gradient(110deg, #faf5ff 0%, #fdfaff 58%, #fff 100%) !important;
   box-shadow: 0 0 0 1px rgba(145, 89, 208, .07), 0 5px 25px rgba(135, 85, 202, .13) !important;
 }
 html body #st-order-detail-v2 .st-order-detail-v2__gift-icon {
+  align-self: center !important;
+  margin-block: 0 !important;
+  position: relative !important;
+  top: 0 !important;
   border-color: #e5d5f6 !important;
   background: #f2e9fc !important;
   color: #8952b8 !important;
@@ -100844,3 +100849,129 @@ button.st-admin-product-fixed-header__duplicate-product:disabled {
 }
 
 /* ===== ADMIN V94.4 DUPLICATE PRODUCT END ===== */
+
+/* CORTEX — Shared sidebar alignment */
+
+html body .st3-admin .st3-admin-sidebar
+.st-admin-powered-by-cortex {
+  color: #45484b;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+}
+
+/* Expanded desktop sidebar only.
+   Preserve the existing compact/mobile layout. */
+@media (min-width: 1024px) {
+
+  html body .st3-admin .st3-admin-shell-grid
+  > .st3-admin-sidebar {
+    --st-sidebar-outer-inset: 12px;
+    --st-sidebar-content-inset: 24px;
+    --st-sidebar-row-inset: 11px;
+    --st-sidebar-icon-column: 16px;
+    --st-sidebar-label-gap: 12px;
+  }
+
+  /* Brand and subtitle share the main content axis. */
+  html body .st3-admin .st3-admin-sidebar
+  > .st-admin-aligned-header {
+    padding-inline:
+      var(--st-sidebar-content-inset) !important;
+  }
+
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-sidebar-brand {
+    align-items: flex-start !important;
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  /* Correct the original PNG's transparent left inset:
+     43 source pixels × 29 / 418 = 2.98 CSS pixels. */
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-sidebar-brand__logo {
+    margin-inline-start: -2.98px !important;
+    margin-inline-end: 0 !important;
+  }
+
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-sidebar-brand__subtitle {
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    text-align: start !important;
+  }
+
+  /* Shared left and right navigation boundaries. */
+  html body .st3-admin .st3-admin-sidebar nav {
+    padding-inline:
+      var(--st-sidebar-outer-inset) !important;
+  }
+
+  html body .st3-admin .st3-admin-sidebar nav > div,
+  html body .st3-admin .st3-admin-sidebar nav section,
+  html body .st3-admin .st3-admin-sidebar nav section > div {
+    padding-inline: 0 !important;
+    margin-inline: 0 !important;
+  }
+
+  /* OVERVIEW / CATALOG / SALES / SYSTEM */
+  html body .st3-admin .st3-admin-sidebar nav
+  :is(
+    h2,
+    h3,
+    [data-admin-nav-label],
+    .st3-admin-nav-label,
+    .st3-admin-sidebar-section-label
+  ),
+  html body .st3-admin .st3-admin-sidebar nav
+  section > :first-child:not(:has(a, button)) {
+    padding-inline: 12px !important;
+    margin-inline: 0 !important;
+    text-align: start !important;
+  }
+
+  /* Navigation buttons retain their existing appearance. */
+  html body .st3-admin .st3-admin-sidebar nav
+  :is(a, button) {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding-inline:
+      var(--st-sidebar-row-inset) !important;
+  }
+
+  /* Align View storefront with the navigation buttons. */
+  html body .st3-admin .st3-admin-sidebar
+  > .st-admin-aligned-footer {
+    padding-inline:
+      var(--st-sidebar-outer-inset) !important;
+  }
+
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-aligned-footer > a[href="/"] {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    margin-inline: 0 !important;
+    padding-inline:
+      var(--st-sidebar-row-inset) !important;
+  }
+
+  /* Consistent icon column and text starting position. */
+  html body .st3-admin .st3-admin-sidebar
+  nav a > span.flex.items-center,
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-aligned-footer > a > span.flex.items-center {
+    display: grid !important;
+    grid-template-columns:
+      var(--st-sidebar-icon-column) minmax(0, 1fr);
+    align-items: center !important;
+    column-gap: var(--st-sidebar-label-gap) !important;
+    text-align: start !important;
+  }
+
+  html body .st3-admin .st3-admin-sidebar
+  .st-admin-aligned-footer > a > span > svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+}
